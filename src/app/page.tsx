@@ -412,7 +412,7 @@ export default function Home() {
           <ArrowIcon />
         </Link>
         <Link className="home-gallery-download" href="/fotos/eventos">
-          Fotos de eventos · Tarde da Alegria
+          Fotos de eventos · Jovens na Praça e Tarde da Alegria
           <ArrowIcon />
         </Link>
       </section>

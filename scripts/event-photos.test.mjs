@@ -12,7 +12,7 @@ test('Tarde da Alegria contém as 168 fotos únicas nas duas orientações', () 
   for (const p of photos) assert.match(p.filename, /\.jpg$/i);
 });
 test('evento tem página interna, abas e download autorizado somente por lista', () => {
-  assert.match(read('src/app/fotos/eventos/page.tsx'), /<h1>Tarde da Alegria<\/h1>/);
+  assert.match(read('src/app/fotos/eventos/page.tsx'), /<h2>Tarde da Alegria<\/h2>/);
   assert.match(read('src/app/fotos/eventos/page.tsx'), /photos=\{TARDE_DA_ALEGRIA_ALBUM\}/);
   assert.match(read('src/app/fotos/page.tsx'), /<PhotoTabs active="cultos"/);
   assert.match(read('src/app/fotos/photo-tabs.tsx'), /href="\/fotos\/eventos"/);
