@@ -397,16 +397,23 @@ export async function synchronizeMercadoPagoPayment(providerPaymentId: string) {
     }, { onConflict: "fingerprint", ignoreDuplicates: true });
 
     if (localPayment.purpose !== "event") {
-      await notifyContributionToPastor({
-        id: localPayment.id,
-        purpose: localPayment.purpose as Exclude<PaymentPurpose, "event">,
-        payerName: localPayment.payer_name,
-        amountCents: Number(localPayment.amount_cents),
-        titheCents: Number(localPayment.tithe_cents),
-        offeringCents: Number(localPayment.offering_cents),
-        firstfruitsCents: Number(localPayment.firstfruits_cents),
-        paymentMethodId: text(provider.payment_method_id) || localPayment.payment_method_id,
-      });
+      try {
+        await notifyContributionToPastor({
+          id: localPayment.id,
+          purpose: localPayment.purpose as Exclude<PaymentPurpose, "event">,
+          payerName: localPayment.payer_name,
+          amountCents: Number(localPayment.amount_cents),
+          titheCents: Number(localPayment.tithe_cents),
+          offeringCents: Number(localPayment.offering_cents),
+          firstfruitsCents: Number(localPayment.firstfruits_cents),
+          paymentMethodId: text(provider.payment_method_id) || localPayment.payment_method_id,
+        });
+      } catch (error) {
+        // O pagamento já foi confirmado. Falha de WhatsApp nunca deve pedir novo pagamento.
+        console.warn("mercado_pago_contribution_whatsapp_error", {
+          error: error instanceof Error ? error.message : "Falha desconhecida",
+        });
+      }
     }
   }
   return {
@@ -434,6 +441,8 @@ async function notifyContributionToPastor(input: {
     .update({ whatsapp_notification_status: "sending", whatsapp_notification_error: null })
     .eq("id", input.id)
     .in("whatsapp_notification_status", ["pending", "failed"])
+    // Um envio aceito pela Meta não deve ser repetido automaticamente após falha de entrega.
+    .is("whatsapp_notification_message_id", null)
     .select("id")
     .maybeSingle();
   if (claimError) throw new Error("Não foi possível reservar a notificação da contribuição.");

@@ -1,5 +1,7 @@
 // Único remetente autorizado a controlar o site pelo WhatsApp oficial.
 export const CASA_COMMAND_OWNER_PHONE = "5554993217227";
+export const CASA_WHATSAPP_OWNER_USER_ID = "34944370-8853-4c1b-866b-8c80b4e59829";
+export const CASA_WHATSAPP_PRIVATE_TEST = "Teste privado do WhatsApp da Casa. Nenhuma contribuição foi criada e este aviso foi enviado somente para você.";
 // A Meta informou este wa_id para uma mensagem real enviada pelo número acima.
 const CASA_COMMAND_OWNER_WA_ID = "555493217227";
 
