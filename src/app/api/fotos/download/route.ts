@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { LATEST_CULT_ALBUM } from "@/lib/cult-album";
 import { NOVEMBER_TWENTY_SECOND_ALBUM } from "@/lib/cult-album-2026-11-22";
+import { NOVEMBER_TWENTY_NINTH_ALBUM } from "@/lib/cult-album-2026-11-29";
 import { TARDE_DA_ALEGRIA_ALBUM } from "@/lib/event-album-2026-10-10";
 import { JOVENS_NA_PRACA_ALBUM } from "@/lib/event-album-2026-11-28";
 
@@ -9,6 +10,7 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") ?? "";
   const photo = LATEST_CULT_ALBUM.find((item) => item.id === id)
+    ?? NOVEMBER_TWENTY_NINTH_ALBUM.find((item) => item.id === id)
     ?? NOVEMBER_TWENTY_SECOND_ALBUM.find((item) => item.id === id)
     ?? TARDE_DA_ALEGRIA_ALBUM.find((item) => item.id === id)
     ?? JOVENS_NA_PRACA_ALBUM.find((item) => item.id === id);
