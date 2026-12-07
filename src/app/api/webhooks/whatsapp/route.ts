@@ -5,6 +5,7 @@ import { getSupabaseServiceClient } from "@/lib/supabase/service";
 import { handleCasaCommand, isAuthorizedCasaCommandSender, processQueuedCasaCommands } from "@/lib/whatsapp-admin-commands";
 import { processQueuedCasaBotMessages } from "@/lib/whatsapp-conversation-bot";
 import { isExplicitCasaCommand } from "@/lib/whatsapp-command-parser";
+import { getWhatsappDeliveryOutcome, type WhatsappDelivery } from "@/lib/whatsapp-delivery";
 
 export const runtime = "nodejs";
 
@@ -19,16 +20,6 @@ type WhatsappIncomingMessage = {
   image?: { id?: string; caption?: string };
   audio?: { id?: string };
   document?: { id?: string };
-};
-
-type WhatsappDelivery = {
-  id?: string;
-  status?: string;
-  errors?: Array<{
-    title?: string;
-    message?: string;
-    error_data?: { details?: string };
-  }>;
 };
 
 export function GET(request: NextRequest) {
@@ -154,27 +145,44 @@ export async function POST(request: NextRequest) {
     }
     for (const delivery of value.statuses ?? []) {
       if (!delivery.id) continue;
-      const status = ["sent", "delivered", "read", "failed"].includes(delivery.status ?? "")
-        ? delivery.status!
-        : "sent";
-      const errorMessage = delivery.errors?.[0]?.title
-        ?? delivery.errors?.[0]?.message
-        ?? delivery.errors?.[0]?.error_data?.details
-        ?? null;
+      const outcome = getWhatsappDeliveryOutcome(delivery);
+      if (!outcome) continue;
+      const { status, errorMessage, errorCode, priorStatuses } = outcome;
       const { data: updated, error } = await supabase.from("whatsapp_messages")
         .update({ status, error_message: errorMessage })
         .eq("wa_message_id", delivery.id)
+        .eq("direction", "outbound")
+        .in("status", priorStatuses)
         .select("id");
       if (error) {
         processingFailed = true;
         console.error("whatsapp_webhook_delivery_failed", { messageId: delivery.id, error: error.message });
       } else if (!updated?.length) {
+        if (status === "failed") {
+          const { data: contribution, error: contributionError } = await supabase.from("mercado_pago_payments")
+            .update({ whatsapp_notification_status: "failed", whatsapp_notification_error: errorMessage })
+            .eq("whatsapp_notification_message_id", delivery.id)
+            .eq("payment_provider", "mercado_pago")
+            .neq("purpose", "event")
+            .eq("whatsapp_notification_status", "sent")
+            .select("id");
+          if (contributionError) {
+            processingFailed = true;
+            console.error("whatsapp_contribution_delivery_record_failed", { errorCode });
+          } else if (contribution?.length) {
+            deliveryUpdates += contribution.length;
+            console.warn("whatsapp_contribution_not_delivered", { errorCode });
+            continue;
+          }
+        }
         console.info("whatsapp_webhook_delivery_unmatched", {
           messageId: delivery.id,
           status,
+          errorCode,
         });
       } else {
         deliveryUpdates += updated.length;
+        if (status === "failed") console.warn("whatsapp_message_not_delivered", { messageId: delivery.id, errorCode });
       }
     }
   }

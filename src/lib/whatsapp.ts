@@ -93,7 +93,11 @@ export async function sendWhatsappNotification(phone: string | null | undefined,
     );
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) return { ok: false as const, error: JSON.stringify(payload).slice(0, 500) };
-    return { ok: true as const, messageId: payload?.messages?.[0]?.id as string | undefined };
+    const messageId = payload?.messages?.[0]?.id;
+    if (typeof messageId !== "string" || !messageId) {
+      return { ok: false as const, error: "A Meta não retornou o identificador da mensagem." };
+    }
+    return { ok: true as const, messageId };
   } catch (error) {
     return { ok: false as const, error: error instanceof Error ? error.message : "Falha ao enviar WhatsApp" };
   }
