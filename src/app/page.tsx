@@ -421,8 +421,8 @@ export default function Home() {
           Ver todas as fotos e baixar em alta qualidade
           <ArrowIcon />
         </Link>
-        <Link className="home-gallery-download" href="/fotos/eventos">
-          Fotos de eventos · Jovens na Praça e Tarde da Alegria
+        <Link className="home-gallery-download" href="/fotos/eventos#batismo-nas-aguas">
+          Fotos de eventos · Batismo nas Águas
           <ArrowIcon />
         </Link>
       </section>
