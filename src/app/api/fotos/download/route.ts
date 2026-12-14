@@ -4,6 +4,7 @@ import { NOVEMBER_TWENTY_SECOND_ALBUM } from "@/lib/cult-album-2026-11-22";
 import { NOVEMBER_TWENTY_NINTH_ALBUM } from "@/lib/cult-album-2026-11-29";
 import { TARDE_DA_ALEGRIA_ALBUM } from "@/lib/event-album-2026-10-10";
 import { JOVENS_NA_PRACA_ALBUM } from "@/lib/event-album-2026-11-28";
+import { DECEMBER_BAPTISM_ALBUM } from "@/lib/event-album-2026-12-13";
 
 export const runtime = "nodejs";
 
@@ -13,7 +14,8 @@ export async function GET(request: NextRequest) {
     ?? NOVEMBER_TWENTY_NINTH_ALBUM.find((item) => item.id === id)
     ?? NOVEMBER_TWENTY_SECOND_ALBUM.find((item) => item.id === id)
     ?? TARDE_DA_ALEGRIA_ALBUM.find((item) => item.id === id)
-    ?? JOVENS_NA_PRACA_ALBUM.find((item) => item.id === id);
+    ?? JOVENS_NA_PRACA_ALBUM.find((item) => item.id === id)
+    ?? DECEMBER_BAPTISM_ALBUM.find((item) => item.id === id);
   if (!photo) return NextResponse.json({ error: "Foto não encontrada." }, { status: 404 });
 
   const source = await fetch(`https://drive.usercontent.google.com/download?id=${encodeURIComponent(photo.id)}&export=download`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
