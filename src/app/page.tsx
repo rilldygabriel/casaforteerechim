@@ -40,6 +40,11 @@ const GROUP_URL =
   "https://chat.whatsapp.com/Ix3EKdZymHEAhYpgVqUzQG?mode=gi_t";
 const PHOTO_ARCHIVE_FOLDERS = [
   {
+    date: "13/12",
+    title: "Batismo nas Águas",
+    url: "/fotos/eventos#batismo-nas-aguas",
+  },
+  {
     date: "06/12",
     title: "Culto de Domingo",
     url: "/fotos",
@@ -294,6 +299,13 @@ export default function Home() {
         </nav>
       </header>
 
+      <div className="home-featured-photo-link">
+        <Link href="/fotos/eventos#batismo-nas-aguas">
+          Ver fotos do batismo de 13/12
+          <ArrowIcon />
+        </Link>
+      </div>
+
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero-panel">
           <div className="home-hero-copy">
@@ -397,6 +409,10 @@ export default function Home() {
           </p>
         </div>
 
+        <Link className="home-gallery-download" href="/fotos/eventos#batismo-nas-aguas">
+          Fotos do Batismo nas Águas · 13/12
+          <ArrowIcon />
+        </Link>
         <div className="home-gallery">
           {GALLERY_PHOTOS.map((photo) => (
             <Link
@@ -419,10 +435,6 @@ export default function Home() {
           href="/fotos"
         >
           Ver todas as fotos e baixar em alta qualidade
-          <ArrowIcon />
-        </Link>
-        <Link className="home-gallery-download" href="/fotos/eventos#batismo-nas-aguas">
-          Fotos de eventos · Batismo nas Águas
           <ArrowIcon />
         </Link>
       </section>
