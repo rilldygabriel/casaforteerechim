@@ -22,6 +22,9 @@ export default function PhotosPage() {
       <Link href="/#o-que-esta-rolando">Voltar ao site</Link>
     </header>
     <PhotoTabs active="cultos" />
+    <div className="home-featured-photo-link">
+      <Link href="/fotos/eventos#batismo-nas-aguas">Ver fotos do batismo de 13/12</Link>
+    </div>
     <section className="cult-album-hero">
       <p><span /> Momentos da Casa</p>
       <h1>Álbum completo</h1>

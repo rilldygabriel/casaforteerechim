@@ -24,3 +24,12 @@ test("a home aponta para o álbum, o download aceita seus IDs e as outras galeri
   assert.match(page, /photos=\{JOVENS_NA_PRACA_ALBUM\}/);
   assert.match(read("src/app/api/fotos/download/route.ts"), /DECEMBER_BAPTISM_ALBUM\.find/);
 });
+
+test("o batismo tem acesso direto no topo da home e antes das fotos do culto", () => {
+  const home = read("src/app/page.tsx");
+  const shortcut = "Ver fotos do batismo de 13/12";
+  assert.ok(home.indexOf(shortcut) > 0 && home.indexOf(shortcut) < home.indexOf('className="home-hero"'));
+  const cult = read("src/app/fotos/page.tsx");
+  assert.ok(cult.indexOf(shortcut) > 0 && cult.indexOf(shortcut) < cult.indexOf("<AlbumGallery"));
+  assert.match(cult, /href="\/fotos\/eventos#batismo-nas-aguas"/);
+});

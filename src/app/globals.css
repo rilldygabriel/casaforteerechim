@@ -4288,6 +4288,31 @@ a:focus-visible {
   transform: scale(1.035);
 }
 
+.home-featured-photo-link {
+  display: flex;
+  justify-content: center;
+  margin-block: 16px;
+}
+
+.home-featured-photo-link > a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fffe15;
+  color: #10140b;
+  font-weight: 900;
+  text-align: center;
+}
+
+.home-featured-photo-link > a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
 .home-gallery-download {
   display: inline-flex;
   min-height: 48px;
