@@ -15,7 +15,9 @@ import SiteAssistantTrigger from "@/components/site-assistant-trigger";
 import SiteNotificationBell from "@/components/site-notification-bell";
 import VerseOfDayCard from "@/components/verse-of-day-card";
 import TestimonialsSection from "@/components/testimonials-section";
-import { GALLERY_PHOTOS } from "@/lib/gallery";
+import { DECEMBER_THIRTEENTH_HOME_PHOTOS } from "@/lib/cult-album-2026-12-13";
+import AlbumGallery from "./fotos/album-gallery";
+import "./fotos/album.css";
 
 // Mantém as datas das próximas programações atualizadas sem exigir um novo deploy.
 export const revalidate = 300;
@@ -41,13 +43,13 @@ const GROUP_URL =
 const PHOTO_ARCHIVE_FOLDERS = [
   {
     date: "13/12",
-    title: "Batismo nas Águas",
-    url: "/fotos/eventos#batismo-nas-aguas",
+    title: "Culto de Domingo e Batismo",
+    url: "/fotos",
   },
   {
     date: "06/12",
     title: "Culto de Domingo",
-    url: "/fotos",
+    url: "/fotos?album=2026-12-06",
   },
   {
     date: "29/11",
@@ -300,7 +302,7 @@ export default function Home() {
       </header>
 
       <div className="home-featured-photo-link">
-        <Link href="/fotos/eventos#batismo-nas-aguas">
+        <Link href="/fotos">
           Ver fotos do batismo de 13/12
           <ArrowIcon />
         </Link>
@@ -409,26 +411,17 @@ export default function Home() {
           </p>
         </div>
 
-        <Link className="home-gallery-download" href="/fotos/eventos#batismo-nas-aguas">
-          Fotos do Batismo nas Águas · 13/12
+        <Link className="home-gallery-download" href="/fotos">
+          Culto de Domingo e Batismo · 13/12 · {DECEMBER_THIRTEENTH_HOME_PHOTOS.length} fotos
           <ArrowIcon />
         </Link>
-        <div className="home-gallery">
-          {GALLERY_PHOTOS.map((photo) => (
-            <Link
-              className={photo.className}
-              href="/fotos"
-              key={photo.slug}
-              aria-label={`Abrir foto: ${photo.alt}`}
-            >
-              <Image
-                src={photo.src}
-                alt={photo.alt}
-                fill
-                sizes="(max-width: 760px) 25vw, (max-width: 1000px) 25vw, 20vw"
-              />
-            </Link>
-          ))}
+        <div className="home-cult-gallery">
+          <AlbumGallery
+            photos={DECEMBER_THIRTEENTH_HOME_PHOTOS}
+            title="Culto de Domingo e Batismo — 13 de dezembro"
+            initialCount={20}
+            showAllOption
+          />
         </div>
         <Link
           className="home-gallery-download"

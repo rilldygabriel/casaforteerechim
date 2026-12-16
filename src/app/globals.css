@@ -4313,6 +4313,10 @@ a:focus-visible {
   outline-offset: -5px;
 }
 
+.home-cult-gallery {
+  margin-top: clamp(20px, 4vw, 42px);
+}
+
 .home-gallery-download {
   display: inline-flex;
   min-height: 48px;

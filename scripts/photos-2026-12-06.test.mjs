@@ -24,12 +24,14 @@ test('20 destaques únicos do culto pertencem ao álbum e mantêm a orientação
   }
 });
 
-test('álbum atual, cinco links recentes, acesso aos anteriores e aos eventos são mantidos', () => {
-  const album = readFileSync(new URL('../src/lib/cult-album.ts', import.meta.url), 'utf8');
-  assert.match(album, /LATEST_CULT_ALBUM[^=]*= DECEMBER_SIXTH_ALBUM/);
-  assert.match(album, /LATEST_CULT_DATE_SHORT = "06\/12"/);
+test('o álbum de 06/12 permanece no arquivo, com acesso aos originais', () => {
+  const photosPage = readFileSync(new URL('../src/app/fotos/page.tsx', import.meta.url), 'utf8');
+  assert.match(photosPage, /album === "2026-12-06"/);
+  assert.match(photosPage, /isArchived \? DECEMBER_SIXTH_ALBUM : LATEST_CULT_ALBUM/);
+  const download = readFileSync(new URL('../src/app/api/fotos/download/route.ts', import.meta.url), 'utf8');
+  assert.match(download, /DECEMBER_SIXTH_ALBUM\.find/);
   const home = readFileSync(new URL('../src/app/page.tsx', import.meta.url), 'utf8');
-  assert.match(home, /date: "06\/12",\s+title: "Culto de Domingo",\s+url: "\/fotos"/);
+  assert.match(home, /date: "06\/12",\s+title: "Culto de Domingo",\s+url: "\/fotos\?album=2026-12-06"/);
   assert.ok(home.indexOf('date: "06/12"') < home.indexOf('date: "29/11"'));
   assert.match(home, /PHOTO_ARCHIVE_FOLDERS\.slice\(0, 5\)/);
   assert.match(home, /PHOTO_ARCHIVE_FOLDERS\.slice\(5\)/);
