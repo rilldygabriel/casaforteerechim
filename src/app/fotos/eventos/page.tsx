@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { TARDE_DA_ALEGRIA_ALBUM } from "@/lib/event-album-2026-10-10";
 import { JOVENS_NA_PRACA_ALBUM } from "@/lib/event-album-2026-11-28";
-import { DECEMBER_BAPTISM_ALBUM } from "@/lib/event-album-2026-12-13";
+import { DECEMBER_THIRTEENTH_ALBUM } from "@/lib/cult-album-2026-12-13";
 import AlbumGallery from "../album-gallery";
 import PhotoTabs from "../photo-tabs";
 import "../album.css";
@@ -25,17 +25,17 @@ export default function EventPhotosPage() {
       <p><span /> Fotos de eventos</p>
       <h1>Memórias dos eventos</h1>
       <nav className="event-album-links" aria-label="Escolher álbum de evento">
-        <a href="#batismo-nas-aguas">13/12 · Batismo nas Águas · {DECEMBER_BAPTISM_ALBUM.length} fotos</a>
+        <a href="#batismo-nas-aguas">13/12 · Batismo nas Águas · {DECEMBER_THIRTEENTH_ALBUM.length} fotos</a>
         <a href="#jovens-na-praca">28/11 · Jovens na Praça · 88 fotos</a>
         <a href="#tarde-da-alegria">10/10 · Tarde da Alegria · 168 fotos</a>
       </nav>
     </section>
     <section id="batismo-nas-aguas" className="cult-album-hero event-album-heading">
       <h2>Batismo nas Águas</h2>
-      <div><strong>13 de dezembro de 2026</strong><span>{DECEMBER_BAPTISM_ALBUM.length} fotos</span></div>
-      <p>Os registros do batismo na Casa. Toque em uma foto para ampliar, navegar pelo álbum e salvar o original.</p>
+      <div><strong>Culto de 13 de dezembro de 2026</strong><span>{DECEMBER_THIRTEENTH_ALBUM.length} fotos</span></div>
+      <p>Álbum completo do culto e batismo na Casa. Toque em uma foto para ampliar, navegar pelo álbum e salvar o original.</p>
     </section>
-    <AlbumGallery photos={DECEMBER_BAPTISM_ALBUM} title="Batismo nas Águas — 13 de dezembro de 2026" />
+    <AlbumGallery photos={DECEMBER_THIRTEENTH_ALBUM} title="Culto de Domingo e Batismo — 13 de dezembro de 2026" />
     <section id="jovens-na-praca" className="cult-album-hero event-album-heading">
       <h2>Jovens na Praça</h2>
       <div><strong>28 de novembro de 2026</strong><span>{JOVENS_NA_PRACA_ALBUM.length} fotos</span></div>

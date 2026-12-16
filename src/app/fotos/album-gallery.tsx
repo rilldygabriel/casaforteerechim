@@ -14,8 +14,18 @@ function loadOriginalOnPreviewError(event: SyntheticEvent<HTMLImageElement>, pho
   image.src = `/api/fotos/download?id=${encodeURIComponent(photoId)}`;
 }
 
-export default function AlbumGallery({ photos, title = "Culto de domingo na Casa Forte" }: { photos: readonly CultPhoto[]; title?: string }) {
-  const [visible, setVisible] = useState(PAGE_SIZE);
+export default function AlbumGallery({
+  photos,
+  title = "Culto de domingo na Casa Forte",
+  initialCount = PAGE_SIZE,
+  showAllOption = false,
+}: {
+  photos: readonly CultPhoto[];
+  title?: string;
+  initialCount?: number;
+  showAllOption?: boolean;
+}) {
+  const [visible, setVisible] = useState(initialCount);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [preparedPhoto, setPreparedPhoto] = useState<{ photoId: string; file: File } | null>(null);
   const ownsHistoryEntry = useRef(false);
@@ -131,6 +141,11 @@ export default function AlbumGallery({ photos, title = "Culto de domingo na Casa
       </button>)}
     </section>
     {visible < photos.length ? <button className="cult-album-more" type="button" onClick={() => setVisible((current) => Math.min(current + PAGE_SIZE, photos.length))}>Carregar mais fotos</button> : null}
+    {showAllOption && visible + PAGE_SIZE < photos.length ? (
+      <button className="cult-album-more" type="button" onClick={() => setVisible(photos.length)}>
+        Mostrar todas as {photos.length} fotos nesta página
+      </button>
+    ) : null}
 
     {active ? <div className="cult-lightbox" role="dialog" aria-modal="true" aria-label={`Foto ${activeIndex! + 1} de ${photos.length}`} onClick={closePhoto}>
       <div className="cult-lightbox-toolbar" onClick={(event) => event.stopPropagation()}>
