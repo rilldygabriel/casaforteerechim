@@ -23,7 +23,7 @@ export type WhatsappBroadcastResult = {
   skipped: number;
 };
 
-export type WhatsappBroadcastAudience = "members" | "disciplers";
+export type WhatsappBroadcastAudience = "members" | "approved-members" | "disciplers";
 
 async function getApprovedTemplate() {
   const accountId = process.env.WHATSAPP_BUSINESS_ACCOUNT_ID?.trim();
@@ -87,6 +87,9 @@ export async function sendWhatsappBroadcast(
   }
 
   const profilesQuery = service.from("member_profiles").select("user_id,full_name,phone");
+  if (audience === "approved-members") {
+    profilesQuery.or("approval_status.eq.approved,is_admin.eq.true");
+  }
   const { data: profiles, error: profilesError } = disciplerIds
     ? disciplerIds.length
       ? await profilesQuery.in("user_id", disciplerIds)
