@@ -121,6 +121,8 @@ body:has(> .shell) > :global(.theme-toggle-floating) > :global(.theme-toggle) > 
 .star svg { width: clamp(20px, 5vw, 36px); stroke: var(--muted); stroke-width: 1.3; fill: transparent; }
 .star[data-lit="true"] { border-color: #b6743d; color: var(--warm); }
 .star[data-lit="true"] svg { fill: var(--warm); stroke: var(--warm); filter: drop-shadow(0 0 7px #fd9d4c77); }
+.star[data-current="true"] { border-color: var(--warm); background: #342a21; }
+.starName { max-width: 100%; padding-inline: 2px; color: var(--text); font-size: clamp(.65rem, 2.7vw, .77rem); font-weight: 700; line-height: 1.15; text-align: center; }
 .star input, .srOnly, .trap { position: absolute; overflow: hidden; clip-path: inset(50%); width: 1px; height: 1px; }
 .ratingLabel { margin: 9px 0 16px; min-height: 1.5em; color: var(--warm); font-size: .9rem; font-weight: 700; }
 .writing { display: grid; gap: 6px; }

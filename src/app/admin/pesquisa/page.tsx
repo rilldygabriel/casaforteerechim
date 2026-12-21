@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CHANNELS, HOME_GROUP, MINISTRIES, RATINGS, RELATIONSHIPS, WRITING, type FeedbackAnswers, type TextKey } from "@/lib/casa-feedback";
+import { CHANNELS, FASTING, FASTING_QUESTION, HOME_GROUP, MINISTRIES, RATINGS, RELATIONSHIPS, STARS, WRITING, type FeedbackAnswers, type TextKey } from "@/lib/casa-feedback";
 import { canOpenPastoral, PASTORAL_OWNER } from "@/lib/pastoral-policy";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseServiceClient } from "@/lib/supabase/service";
@@ -59,6 +59,8 @@ export default async function FeedbackResults({ searchParams }: { searchParams: 
             const average = values.length ? number.format(values.reduce((sum, value) => sum + value, 0) / values.length) : "—";
             return <div key={key}><dt>{title}</dt><dd>{average}<small>{values.length > 0 ? "/5" : ""} · {values.length} {values.length === 1 ? "avaliação" : "avaliações"}</small></dd></div>;
           })}</dl>
+          <p><strong>Jejum nesta página:</strong> {Object.entries(FASTING).map(([key, label]) =>
+            `${label}: ${rows.filter((row) => row.answers.fasting === key).length}`).join(" · ")}.</p>
           <p><strong>Grupos caseiros em 2027 nesta página:</strong> {rows.filter((row) => row.answers.homeGroup === "sim").length} responderam sim; {rows.filter((row) => row.answers.homeGroup === "talvez").length} querem saber mais.</p>
         </>}
       </section>
@@ -70,7 +72,11 @@ export default async function FeedbackResults({ searchParams }: { searchParams: 
             <div className={styles.answer}>
               <p><strong>Celular:</strong> ({row.phone.slice(0, 2)}) {row.phone.slice(2, 7)}-{row.phone.slice(7)} · {row.contact_allowed ? "Autorizou contato sobre a pesquisa" : "Não autorizou contato sobre a pesquisa"}</p>
               <dl className={styles.facts}>
-                {RATINGS.map(({ key, title }) => <div key={key}><dt>{title}</dt><dd>{typeof row.answers.ratings[key] === "number" ? row.answers.ratings[key] + "/5" : "Não avaliado"}</dd></div>)}
+                {RATINGS.map(({ key, title }) => {
+                  const score = row.answers.ratings[key];
+                  return <div key={key}><dt>{title}</dt><dd>{typeof score === "number" ? `${score}/5 · ${STARS[score - 1]}` : "Não avaliado"}</dd></div>;
+                })}
+                <div><dt>{FASTING_QUESTION}</dt><dd>{row.answers.fasting ? FASTING[row.answers.fasting] : "Não informado"}</dd></div>
                 <div><dt>Ministérios que conhece</dt><dd>{labelList(row.answers.ministries, MINISTRIES)}</dd></div>
                 <div><dt>Canais que conhece ou usa</dt><dd>{labelList(row.answers.channels, CHANNELS)}</dd></div>
                 <div><dt>Grupo caseiro em 2027</dt><dd>{row.answers.homeGroup ? HOME_GROUP[row.answers.homeGroup] : "Não informado"}</dd></div>

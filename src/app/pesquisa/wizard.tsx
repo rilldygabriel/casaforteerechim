@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import {
-  CHANNELS, CONSENT_VERSION, HOME_GROUP, MINISTRIES, RATINGS, RELATIONSHIPS, STARS, TEXT_LIMIT, WRITING,
+  CHANNELS, CONSENT_VERSION, FASTING, FASTING_QUESTION, HOME_GROUP, MINISTRIES, RATINGS, RELATIONSHIPS, STARS, TEXT_LIMIT, WRITING,
   normalizeFeedbackPhone, parseFeedback, type FeedbackAnswers, type TextKey,
 } from "@/lib/casa-feedback";
 import styles from "./survey.module.css";
 
 const STEPS = [
-  "identidade", ...RATINGS.map(({ key }) => key), "pregacoes", "temas", "ministerios",
+  "identidade", ...RATINGS.flatMap(({ key }) => key === "oracao" ? [key, "jejum" as const] : [key]), "pregacoes", "temas", "ministerios",
   "comunicacao", "canais", "grupo", "solicitacao", "sugestoes", "consentimento",
 ] as const;
 const EMPTY: FeedbackAnswers = { ratings: {}, text: {}, channels: [], ministries: [], homeGroup: "" };
@@ -146,18 +146,19 @@ export default function FeedbackWizard() {
     fields = <fieldset className={styles.rating}>
       <legend className={styles.srOnly}>{rating.title}</legend>
       <div className={styles.stars}>
-        {STARS.map((label, item) => <label key={label} className={styles.star} data-lit={typeof score === "number" && item < score}>
+        {STARS.map((label, item) => <label key={label} className={styles.star} data-lit={typeof score === "number" && item < score} data-current={score === item + 1}>
           <input type="radio" name={rating.key} value={item + 1} checked={score === item + 1}
             aria-label={`${item + 1} ${item === 0 ? "estrela" : "estrelas"} — ${label}`}
             onChange={() => setAnswers((old) => ({ ...old, ratings: { ...old.ratings, [rating.key]: item + 1 } }))}/>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2.8 2.9 5.8 6.4.9-4.6 4.6 1.1 6.4-5.8-3-5.8 3 1.1-6.4-4.6-4.6 6.4-.9Z"/></svg>
           <span aria-hidden="true">{item + 1}</span>
+          <span className={styles.starName} aria-hidden="true">{label}</span>
         </label>)}
       </div>
-      <p className={styles.ratingLabel} aria-live="polite">{typeof score === "number" ? STARS[score - 1] : "1 · Muito ruim  /  5 · Muito bom"}</p>
+      <p className={styles.ratingLabel} aria-live="polite">{typeof score === "number" ? `${score}/5 · ${STARS[score - 1]}` : "Sem nota escolhida"}</p>
       <Option type="radio" name={rating.key} value="skip" selected={score === null}
         onChange={() => setAnswers((old) => ({ ...old, ratings: { ...old.ratings, [rating.key]: null } }))}>
-        {rating.key === "fe" ? "Prefiro não responder" : "Não conheço / não se aplica"}
+        {rating.category === "Sua caminhada" ? "Prefiro não responder" : "Não conheço / não se aplica"}
       </Option>
     </fieldset>;
   } else {
@@ -176,6 +177,21 @@ export default function FeedbackWizard() {
               <Option key={id} type="radio" name="relationship" value={id} selected={id === relationship} onChange={() => setRelationship(id)}>{label}</Option>)}</div>
           </fieldset>
         </>;
+        break;
+      case "jejum":
+        title = FASTING_QUESTION;
+        category = "Sua caminhada";
+        detail = "Se preferir, você pode seguir sem responder.";
+        fields = <fieldset>
+          <legend className={styles.srOnly}>{FASTING_QUESTION}</legend>
+          <div className={styles.options}>
+            {Object.entries(FASTING).map(([id, label]) =>
+              <Option key={id} type="radio" name="fasting" value={id} selected={answers.fasting === id}
+                onChange={() => setAnswers((old) => ({ ...old, fasting: id as keyof typeof FASTING }))}>{label}</Option>)}
+            <Option type="radio" name="fasting" value="skip" selected={answers.fasting === null}
+              onChange={() => setAnswers((old) => ({ ...old, fasting: null }))}>Prefiro não responder</Option>
+          </div>
+        </fieldset>;
         break;
       case "pregacoes":
       case "temas":
@@ -240,7 +256,7 @@ export default function FeedbackWizard() {
         detail = "Enviar é voluntário. Esta pesquisa não cria cadastro, inscrição nem assinatura de mensagens.";
         fields = <>
           <div className={styles.privacy}>
-            <p>A Igreja Casa Forte Erechim usa seu nome, celular e respostas para entender a experiência na Casa, planejar melhorias e avaliar pedidos. A pergunta sobre vida com Deus é opcional. As respostas ficam em área restrita ao pastor responsável e não serão publicadas.</p>
+            <p>A Igreja Casa Forte Erechim usa seu nome, celular e respostas para entender a experiência na Casa, planejar melhorias e avaliar pedidos. As perguntas sobre vida com Deus, oração, jejum e leitura da Bíblia são opcionais. As respostas ficam em área restrita ao pastor responsável e não serão publicadas.</p>
             <p>Você pode solicitar acesso, correção ou exclusão das respostas e retirar sua autorização pelo <a href={OFFICIAL_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp oficial da Casa</a>. Leia a <Link href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">política de privacidade</Link>.</p>
           </div>
           <Option type="checkbox" name="consent" value="yes" selected={consent} onChange={() => setConsent(!consent)}>

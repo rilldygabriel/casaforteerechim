@@ -10,6 +10,8 @@ export const RELATIONSHIPS = {
 
 export const RATINGS = [
   { key: "fe", title: "Como está sua vida com Deus hoje?", category: "Sua caminhada", description: "Responda como se sente hoje. Se preferir, passe para a próxima pergunta." },
+  { key: "oracao", title: "Como está o seu tempo de oração?", category: "Sua caminhada", description: "Pense em como tem sido seu tempo de oração no dia a dia. Esta pergunta é opcional." },
+  { key: "leitura", title: "Como está o seu tempo de leitura da Palavra?", category: "Sua caminhada", description: "Pense em como tem sido sua leitura da Bíblia no dia a dia. Esta pergunta é opcional." },
   { key: "cultos", title: "O que você tem achado dos cultos na Casa?", category: "Sua experiência" },
   { key: "louvor", title: "Como você avalia o louvor?", category: "Sua experiência" },
   { key: "recepcao", title: "Como você avalia a recepção da Casa?", category: "Sua experiência" },
@@ -17,7 +19,13 @@ export const RATINGS = [
   { key: "palavras", title: "O que você tem achado das pregações?", category: "Sua experiência" },
   { key: "horarios", title: "O que você acha dos horários dos cultos?", category: "Sua experiência", description: "Quarta às 19h30 e domingo às 19h." },
 ] as const;
-export const STARS = ["Muito ruim", "Ruim", "Regular", "Bom", "Muito bom"];
+export const STARS = ["Muito ruim", "Ruim", "Regular", "Bom", "Ótimo"] as const;
+export const FASTING_QUESTION = "Você tem feito jejum frequentemente?";
+export const FASTING = {
+  frequente: "Sim, com frequência",
+  as_vezes: "Às vezes",
+  nao: "Não tenho feito",
+} as const;
 export const MINISTRIES = [
   ["cafe", "Café"], ["casa_kids", "Casa Kids"], ["connect_consolidacao", "Connect — Consolidação"],
   ["connect_recepcao", "Connect — Recepção"], ["cozinha", "Cozinha"], ["intercessao", "Intercessão"],
@@ -46,6 +54,7 @@ export type RatingKey = typeof RATINGS[number]["key"];
 export type TextKey = keyof typeof WRITING;
 export type FeedbackAnswers = {
   ratings: Partial<Record<RatingKey, number | null>>;
+  fasting?: keyof typeof FASTING | null;
   ministries: string[];
   channels: string[];
   homeGroup: keyof typeof HOME_GROUP | "";
@@ -85,6 +94,8 @@ export function parseFeedback(value: unknown) {
   const channels = choices(answers.channels, CHANNELS);
   const homeGroup = answers.homeGroup;
   if (!ministries || !channels || typeof homeGroup !== "string" || (homeGroup !== "" && !Object.hasOwn(HOME_GROUP, homeGroup))) return null;
+  const fasting = answers.fasting ?? null;
+  if (fasting !== null && (typeof fasting !== "string" || !Object.hasOwn(FASTING, fasting))) return null;
   const ratings: FeedbackAnswers["ratings"] = {};
   for (const [key, score] of Object.entries(answers.ratings)) {
     if (!RATINGS.some((rating) => rating.key === key)) return null;
@@ -97,10 +108,10 @@ export function parseFeedback(value: unknown) {
     const trimmed = entry.trim();
     if (trimmed) text[key as TextKey] = trimmed;
   }
-  if (!Object.values(ratings).some((score) => typeof score === "number") && !ministries.length && !channels.length && !homeGroup && !Object.keys(text).length) return null;
+  if (!Object.values(ratings).some((score) => typeof score === "number") && fasting === null && !ministries.length && !channels.length && !homeGroup && !Object.keys(text).length) return null;
   return {
     id, respondent_name: name.trim(), phone: mobile, relationship: relationship as keyof typeof RELATIONSHIPS,
     consent_version: CONSENT_VERSION, contact_allowed: contactAllowed,
-    answers: { ratings, ministries, channels, homeGroup: homeGroup as FeedbackAnswers["homeGroup"], text },
+    answers: { ratings, fasting: fasting as FeedbackAnswers["fasting"], ministries, channels, homeGroup: homeGroup as FeedbackAnswers["homeGroup"], text },
   };
 }

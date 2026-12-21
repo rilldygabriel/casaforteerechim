@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
 
         <h2>Pesquisa Sua voz na Casa</h2>
         <p>
-          A pesquisa é voluntária e não exige cadastro. Com sua autorização, guardamos nome, celular e respostas para ouvir membros e visitantes, avaliar pedidos e planejar melhorias. A pergunta sobre vida com Deus é opcional. As respostas não são públicas, não são enviadas à IA da Casa e ficam disponíveis em painel restrito ao pastor responsável. Autorização para conversar sobre a pesquisa no WhatsApp é separada e opcional.
+          A pesquisa é voluntária e não exige cadastro. Com sua autorização, guardamos nome, celular e respostas para ouvir membros e visitantes, avaliar pedidos e planejar melhorias. As perguntas sobre vida com Deus, oração, jejum e leitura da Bíblia são opcionais. As respostas não são públicas, não são enviadas à IA da Casa e ficam disponíveis em painel restrito ao pastor responsável. Autorização para conversar sobre a pesquisa no WhatsApp é separada e opcional.
         </p>
 
         <h2>Compartilhamento e segurança</h2>

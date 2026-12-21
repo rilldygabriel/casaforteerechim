@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONSENT_VERSION, normalizeFeedbackPhone, parseFeedback, RATINGS } from "../src/lib/casa-feedback.ts";
+import { CONSENT_VERSION, FASTING, normalizeFeedbackPhone, parseFeedback, RATINGS, STARS } from "../src/lib/casa-feedback.ts";
 
 function valid() {
   return {
@@ -21,6 +21,7 @@ test("visitor can answer without a user ID, skip faith, and opt out of contact",
   assert.equal(parsed.respondent_name, "Pessoa de Teste");
   assert.equal(parsed.contact_allowed, false);
   assert.equal(parsed.answers.ratings.fe, null);
+  assert.equal(parsed.answers.fasting, null);
   assert.equal(parsed.answers.text.temas, "Um tema de exemplo");
 });
 
@@ -58,6 +59,23 @@ test("all rating questions accept five levels or can be skipped", () => {
       assert.notEqual(parseFeedback({ ...valid(), answers: { ...valid().answers, ratings: { [key]: value } } }), null);
     }
   }
+});
+
+test("the five star labels match the requested scale", () => {
+  assert.deepEqual(STARS, ["Muito ruim", "Ruim", "Regular", "Bom", "Ótimo"]);
+});
+
+test("prayer, fasting, and Bible reading use the same stored answers as older questions", () => {
+  const answers = { ratings: { oracao: 5, leitura: 3 }, fasting: "as_vezes", ministries: [], channels: [], homeGroup: "", text: {} };
+  assert.deepEqual(parseFeedback({ ...valid(), answers }).answers, answers);
+  for (const fasting of Object.keys(FASTING)) {
+    const response = parseFeedback({ ...valid(), answers: { ...answers, ratings: {}, fasting } });
+    assert.equal(response.answers.fasting, fasting);
+  }
+  assert.equal(parseFeedback({ ...valid(), answers: { ...answers, fasting: null } }).answers.fasting, null);
+  assert.equal(parseFeedback({ ...valid(), answers: { ...answers, fasting: "unknown" } }), null);
+  assert.equal(parseFeedback({ ...valid(), answers: { ...answers, fasting: 5 } }), null);
+  assert.equal(parseFeedback({ ...valid(), answers: { ...answers, ratings: {}, fasting: null } }), null);
 });
 
 test("the migration does not make sensitive responses accessible to app roles", () => {
