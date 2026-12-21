@@ -3,6 +3,9 @@ import { withWorkflow } from "workflow/next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/admin/painel-pastoral/**": ["./src/pastoral/*"],
+  },
   serverExternalPackages: ["@ai-sdk/harness", "@ai-sdk/harness-codex", "@ai-sdk/sandbox-vercel"],
   images: {
     remotePatterns: [

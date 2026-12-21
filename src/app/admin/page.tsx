@@ -1,3 +1,4 @@
+import { canOpenPastoral } from "@/lib/pastoral-policy";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -153,6 +154,16 @@ export default async function AdminPage() {
       </section>}
 
       <section className="admin-dashboard-grid" aria-label="Módulos do painel">
+        {canOpenPastoral(user.id, profile) && (
+          // Documento HTML independente, servido por um Route Handler.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
+          <a className="admin-module-link" href="/admin/painel-pastoral">
+            <span>PP</span>
+            <h2>Painel pastoral</h2>
+            <p>Classificação individual, famílias, ministérios e tempo de casa.</p>
+            <strong>Abrir painel privado →</strong>
+          </a>
+        )}
         {canManageMedia && <Module number="MD" href="/admin/midias" title="Mídias" copy="Pronto para postar: artes, carrosséis, vídeos e materiais da Casa." action="Abrir Mídias" />}
         {(isMinistryPastor(user.id) || ministryCount > 0) && <Module number="M" href="/admin/ministerios/eventos" title="Eventos dos ministérios" copy="Eventos, vendas, gastos, doações, caixinhas e metas de compra por ministério." action="Abrir caixinhas e sonhos" />}
         {isAdmin && <>
