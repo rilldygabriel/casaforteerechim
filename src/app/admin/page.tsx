@@ -164,7 +164,7 @@ export default async function AdminPage() {
             <strong>Abrir painel privado →</strong>
           </a>
         )}
-        {canOpenPastoral(user.id, profile) && <Module number="QV" href="/admin/pesquisa" title="Pesquisa da Casa" copy="Leia as respostas privadas de membros e visitantes." action="Abrir respostas" />}
+        {canOpenPastoral(user.id, profile) && <Module number="QV" href="/admin/pesquisa" title="Pesquisa da Casa" copy="Veja todas as classificações, pedidos e sugestões neste painel privado." action="Ver painel da pesquisa" />}
         {canManageMedia && <Module number="MD" href="/admin/midias" title="Mídias" copy="Pronto para postar: artes, carrosséis, vídeos e materiais da Casa." action="Abrir Mídias" />}
         {(isMinistryPastor(user.id) || ministryCount > 0) && <Module number="M" href="/admin/ministerios/eventos" title="Eventos dos ministérios" copy="Eventos, vendas, gastos, doações, caixinhas e metas de compra por ministério." action="Abrir caixinhas e sonhos" />}
         {isAdmin && <>
