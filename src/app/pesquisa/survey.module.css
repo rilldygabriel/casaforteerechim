@@ -90,6 +90,9 @@ body:has(> .shell) > :global(.theme-toggle-floating) > :global(.theme-toggle) > 
 .completionNote { margin: 18px 0 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); }
 .mission { max-width: 46ch; margin: 22px 0 24px; padding-inline-start: 14px; border-inline-start: 2px solid var(--warm); color: var(--text); font-size: clamp(1.05rem, 2.2vw, 1.4rem); line-height: 1.55; }
 .completionArt { display: grid; place-items: center; min-width: 0; gap: 12px; color: var(--warm); text-align: center; font: 700 .67rem/1.5 ui-monospace, monospace; letter-spacing: .14em; }
+.completionLinks { margin-bottom: clamp(16px, 4vw, 46px); padding: clamp(16px, 4vw, 36px); border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.completionLinks h2 { margin: 0 0 18px; scroll-margin-top: 82px; color: var(--text); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.13; }
+.completionLinks .back { margin-top: 18px; }
 .missionGlobe { display: block; width: min(100%, 350px); fill: none; filter: drop-shadow(0 0 13px #a8f2e644); }
 .globeGrid { stroke: #82d7ca; stroke-width: 1.15; }
 .globeOrbit { stroke: var(--warm); stroke-width: 1.5; }

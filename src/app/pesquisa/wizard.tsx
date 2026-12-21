@@ -10,10 +10,10 @@ import styles from "./survey.module.css";
 
 const STEPS = [
   "identidade", ...RATINGS.flatMap(({ key }) => key === "oracao" ? [key, "jejum" as const] : [key]), "pregacoes", "temas", "ministerios",
-  "comunicacao", "canais", "grupo", "solicitacao", "sugestoes", "consentimento",
+  "comunicacao", "grupo", "solicitacao", "sugestoes", "envio",
 ] as const;
 const EMPTY: FeedbackAnswers = { ratings: {}, text: {}, channels: [], ministries: [], homeGroup: "" };
-const OFFICIAL_WHATSAPP = "https://wa.me/5554992640253";
+const FINISH_LABEL = "Concluir e enviar";
 const CONTACTS = [
   { name: "Instagram da Casa", detail: "Cultos, notícias e bastidores", href: "https://www.instagram.com/casaforteerechim", icon: "instagram" },
   { name: "WhatsApp · Pr. Rilldy", detail: "Fale com o pastor", href: "https://wa.me/5554993217227", icon: "chat" },
@@ -78,7 +78,6 @@ export default function FeedbackWizard() {
   const [phone, setPhone] = useState("");
   const [relationship, setRelationship] = useState("");
   const [answers, setAnswers] = useState<FeedbackAnswers>(EMPTY);
-  const [consent, setConsent] = useState(false);
   const [contactAllowed, setContactAllowed] = useState(false);
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
@@ -98,7 +97,7 @@ export default function FeedbackWizard() {
   const key = STEPS[index];
   const rating = RATINGS.find((item) => item.key === key);
   const score = rating ? answers.ratings[rating.key] : undefined;
-  const atEnd = key === "consentimento";
+  const atEnd = key === "envio";
   const completed = index === STEPS.length;
 
   function advance(next: number) {
@@ -130,10 +129,12 @@ export default function FeedbackWizard() {
       if (!relationship) return setError("Escolha como você se relaciona com a Casa.");
     }
     if (!atEnd) return advance(index + 1);
-    if (!consent) return setError("Marque a autorização para enviar suas respostas. A participação é voluntária.");
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    if (!(submitter instanceof HTMLButtonElement) || submitter.value !== "concluir") return;
 
     const id = submission.current ??= crypto.randomUUID();
-    const payload = { id, name, phone, relationship, consent, contactAllowed, website, version: CONSENT_VERSION, answers };
+    // The final button is the explicit acceptance of the notice shown alongside it.
+    const payload = { id, name, phone, relationship, consent: true, contactAllowed, website, version: CONSENT_VERSION, answers };
     if (!parseFeedback(payload)) return setError("Responda pelo menos uma pergunta da pesquisa para enviar.");
     setSending(true);
     setError("");
@@ -149,7 +150,6 @@ export default function FeedbackWizard() {
       setName("");
       setPhone("");
       setAnswers(EMPTY);
-      setConsent(false);
       setContactAllowed(false);
       advance(STEPS.length);
     } catch {
@@ -247,15 +247,6 @@ export default function FeedbackWizard() {
             <Option key={id} type="checkbox" name="channels" value={id} selected={answers.channels.includes(id)} onChange={() => toggle("channels", id)}>{label}</Option>)}</div>
         </fieldset>;
         break;
-      case "canais":
-        title = "Veja onde nos encontrar.";
-        category = "Canais oficiais";
-        detail = "Os links abrem separadamente e não interrompem suas respostas.";
-        fields = <div className={styles.contacts}>{CONTACTS.map(({ name, href, detail: copy, icon }) =>
-          <a key={name} href={href} target="_blank" rel="noopener noreferrer">
-            <SignalIcon name={icon}/><span><strong>{name}</strong><small>{copy}</small></span><b aria-hidden="true">↗</b>
-          </a>)}</div>;
-        break;
       case "grupo":
         title = "Você gostaria de participar de um grupo caseiro em 2027?";
         category = "Grupos caseiros";
@@ -276,20 +267,17 @@ export default function FeedbackWizard() {
         fields = <>{writing("sugestoes", "O que você gostaria de ver diferente?")}{writing("ajudar", "Com seu tempo, um talento ou uma ideia…", true)}</>;
         break;
       default:
-        title = "Tudo pronto para enviar?";
-        category = "Privacidade e envio";
-        detail = "Enviar é voluntário. Esta pesquisa não cria cadastro, inscrição nem assinatura de mensagens.";
+        title = "Concluir pesquisa";
+        category = "Última etapa";
+        detail = "A participação é voluntária e não cria cadastro.";
         fields = <>
-          <div className={styles.privacy}>
-            <p>A Igreja Casa Forte Erechim usa seu nome, celular e respostas para entender a experiência na Casa, planejar melhorias e avaliar pedidos. As perguntas sobre vida com Deus, oração, jejum e leitura da Bíblia são opcionais. As respostas ficam em área restrita ao pastor responsável e não serão publicadas.</p>
-            <p>Você pode solicitar acesso, correção ou exclusão das respostas e retirar sua autorização pelo <a href={OFFICIAL_WHATSAPP} target="_blank" rel="noopener noreferrer">WhatsApp oficial da Casa</a>. Leia a <Link href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">política de privacidade</Link>.</p>
-          </div>
-          <Option type="checkbox" name="consent" value="yes" selected={consent} onChange={() => setConsent(!consent)}>
-            Autorizo o uso do meu nome, celular e respostas, incluindo o que eu tiver decidido contar sobre minha vida com Deus, para as finalidades acima.
-          </Option>
           <Option type="checkbox" name="contact" value="yes" selected={contactAllowed} onChange={() => setContactAllowed(!contactAllowed)}>
             A Casa pode me chamar no WhatsApp para conversar sobre o que respondi. (Opcional)
           </Option>
+          <div className={styles.privacy}>
+            <p id="survey-data-notice"><strong>Uso das respostas.</strong> Ao clicar em “{FINISH_LABEL}”, você concorda que a Igreja Casa Forte Erechim use seu nome, celular e respostas, inclusive as opcionais sobre sua vida com Deus, para entender a experiência na Casa, avaliar pedidos e planejar melhorias. As respostas ficam em área restrita ao pastor responsável.</p>
+            <p>Veja como acessar ou excluir seus dados e retirar seu aceite na <Link href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">política de privacidade</Link>.</p>
+          </div>
         </>;
     }
   }
@@ -298,7 +286,7 @@ export default function FeedbackWizard() {
     <div className={styles.frame}>
       <header className={styles.chrome}>
         <Link href="/" className={styles.brand}><span aria-hidden="true">◇</span> IGREJA CASA FORTE <small>ERECHIM / RS</small></Link>
-        <span className={styles.status}><i/> {completed ? "RESPOSTA RECEBIDA" : "PESQUISA ABERTA"}</span>
+        <span className={styles.status}><i/> {completed ? "PESQUISA CONCLUÍDA" : "PESQUISA ABERTA"}</span>
       </header>
       {index < 0 ? <section className={styles.hero} aria-labelledby="survey-intro">
         <div className={styles.heroCopy}>
@@ -309,19 +297,29 @@ export default function FeedbackWizard() {
           <small>Para membros e visitantes · Sem cadastro · Participação voluntária</small>
         </div>
         <div className={styles.visual}><Core/><span>CASA FORTE / ESCUTA ATIVA</span></div>
-      </section> : completed ? <section className={styles.completion} aria-labelledby="survey-complete">
-        <div className={styles.completionCopy}>
-          <p className={styles.kicker}><span aria-hidden="true">✓</span> Resposta recebida</p>
-          <h1 id="survey-complete" ref={heading} tabIndex={-1}>Muito obrigado <em>pela sua participação!</em></h1>
-          <p className={styles.completionNote}>Sua resposta ajuda a Casa a crescer.</p>
-          <p className={styles.mission}>Vamos avançar com o Evangelho de Jesus, para que Ele seja conhecido em todos os lugares e nações.</p>
-          <Link className={styles.primary} href="/">Voltar para a Casa <span aria-hidden="true">→</span></Link>
-        </div>
-        <div className={styles.completionArt} aria-hidden="true">
-          <MissionSignal/>
-          <span>CASA FORTE / ATÉ AS NAÇÕES</span>
-        </div>
-      </section> : <section className={styles.console} aria-label="Questionário">
+      </section> : completed ? <>
+        <section className={styles.completion} aria-labelledby="survey-complete">
+          <div className={styles.completionCopy}>
+            <p className={styles.kicker}><span aria-hidden="true">✓</span> Pesquisa concluída</p>
+            <h1 id="survey-complete" ref={heading} tabIndex={-1}>Muito obrigado <em>pela sua participação!</em></h1>
+            <p className={styles.completionNote}>Sua resposta ajuda a Casa a crescer.</p>
+            <p className={styles.mission}>Vamos avançar com o Evangelho de Jesus, para que Ele seja conhecido em todos os lugares e nações.</p>
+            <a className={styles.primary} href="#canais-da-casa">Ver canais da Casa <span aria-hidden="true">↓</span></a>
+          </div>
+          <div className={styles.completionArt} aria-hidden="true">
+            <MissionSignal/>
+            <span>CASA FORTE / ATÉ AS NAÇÕES</span>
+          </div>
+        </section>
+        <section className={styles.completionLinks} aria-labelledby="canais-da-casa">
+          <h2 id="canais-da-casa">Continue por perto</h2>
+          <div className={styles.contacts}>{CONTACTS.map(({ name, href, detail: copy, icon }) =>
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer">
+              <SignalIcon name={icon}/><span><strong>{name}</strong><small>{copy}</small></span><b aria-hidden="true">↗</b>
+            </a>)}</div>
+          <Link className={styles.back} href="/">← Voltar para a Casa</Link>
+        </section>
+      </> : <section className={styles.console} aria-label="Questionário">
         <aside className={styles.sidebar} aria-label="Andamento da pesquisa">
           <Core score={score ?? 0}/>
           <div className={styles.counter}><strong>{String(index + 1).padStart(2, "0")}</strong><span>/ {STEPS.length}</span></div>
@@ -339,7 +337,7 @@ export default function FeedbackWizard() {
           {error && <p className={styles.error} role="alert">{error}</p>}
           <div className={styles.actions}>
             <button className={styles.back} type="button" onClick={() => advance(index - 1)} disabled={sending}>← Voltar</button>
-            <button className={styles.primary} type="submit" disabled={sending}>{sending ? "Enviando…" : atEnd ? "Enviar respostas" : "Continuar"} <span aria-hidden="true">→</span></button>
+            <button className={styles.primary} type="submit" value={atEnd ? "concluir" : "continuar"} aria-describedby={atEnd ? "survey-data-notice" : undefined} disabled={sending}>{sending ? "Enviando…" : atEnd ? FINISH_LABEL : "Continuar"} <span aria-hidden="true">→</span></button>
           </div>
         </form>
       </section>}
