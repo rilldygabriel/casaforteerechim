@@ -69,6 +69,34 @@ body:has(> .shell) > :global(.theme-toggle-floating) > :global(.theme-toggle) > 
 .heroCopy > p:not(.kicker) { color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.2rem); max-width: 38ch; line-height: 1.6; margin: 24px 0; }
 .heroCopy > small { display: block; color: var(--muted); margin-top: 16px; max-width: 42ch; line-height: 1.5; }
 .visual { display: grid; place-items: center; gap: 18px; color: var(--signal); font: 700 .67rem/1.4 ui-monospace, monospace; letter-spacing: .14em; text-align: center; }
+.completion {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 52px);
+  margin: clamp(16px, 4vw, 46px) 0;
+  padding: clamp(24px, 6vw, 72px);
+  border: 1px solid #55736b;
+  border-radius: 23px 6px 23px 6px;
+  background: radial-gradient(ellipse at 88% 42%, #22483f 0%, transparent 52%), #102327;
+  box-shadow: 0 22px 70px #030c1166, inset 0 1px 0 #a8f2e62e;
+  animation: enter .4s ease-out both;
+}
+.completionCopy .kicker { display: inline-flex; align-items: center; gap: 8px; }
+.completionCopy .kicker span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--signal); color: var(--ink); font-size: .82rem; }
+.completionCopy h1 { font-size: clamp(2.5rem, 6.5vw, 5.65rem); scroll-margin-top: 90px; }
+.completionCopy h1:focus { outline: none; }
+.completionCopy h1 em { display: block; color: var(--signal); font-style: normal; }
+.completionNote { margin: 18px 0 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.18rem); }
+.mission { max-width: 46ch; margin: 22px 0 24px; padding-inline-start: 14px; border-inline-start: 2px solid var(--warm); color: var(--text); font-size: clamp(1.05rem, 2.2vw, 1.4rem); line-height: 1.55; }
+.completionArt { display: grid; place-items: center; min-width: 0; gap: 12px; color: var(--warm); text-align: center; font: 700 .67rem/1.5 ui-monospace, monospace; letter-spacing: .14em; }
+.missionGlobe { display: block; width: min(100%, 350px); fill: none; filter: drop-shadow(0 0 13px #a8f2e644); }
+.globeGrid { stroke: #82d7ca; stroke-width: 1.15; }
+.globeOrbit { stroke: var(--warm); stroke-width: 1.5; }
+.globeOrbit circle { fill: var(--warm); }
+.globeMark circle { fill: #102327; stroke: var(--signal); stroke-width: 1.5; }
+.globeMark path { stroke: var(--signal); stroke-width: 3.5; stroke-linecap: round; }
+.globePoints { stroke: var(--warm); stroke-width: 1.5; stroke-linecap: round; }
 .core { width: min(100%, 345px); overflow: visible; color: var(--signal); filter: drop-shadow(0 0 12px #74f7df34); }
 .coreOuter { fill: #0b1b21; stroke: #73c4bb; stroke-width: 3; stroke-dasharray: .32 .68; }
 .coreSweep { fill: none; stroke: var(--warm); stroke-width: 2; stroke-dasharray: 20 9 2 19; transform-origin: center; animation: sweep 25s linear infinite; }
@@ -147,6 +175,8 @@ body:has(> .shell) > :global(.theme-toggle-floating) > :global(.theme-toggle) > 
 .error { margin: 14px 0 0; color: #ffc7bb; font-weight: 650; }
 .footer { color: var(--muted); border-width: 1px 0 0; }
 @media (max-width: 670px) {
+  .completion { grid-template-columns: minmax(0, 1fr); background: radial-gradient(ellipse at 50% 86%, #22483f 0%, transparent 53%), #102327; }
+  .missionGlobe { width: min(100%, 210px); }
   .hero { min-height: 0; grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .hero h1 { font-size: clamp(3.5rem, 14vw, 5.5rem); }
   .visual svg { width: min(54vw, 220px); }
@@ -163,6 +193,6 @@ body:has(> .shell) > :global(.theme-toggle-floating) > :global(.theme-toggle) > 
   .option { padding-inline: 8px; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .coreSweep, .step { animation: none; }
+  .coreSweep, .step, .completion { animation: none; }
   .sidebar progress::-webkit-progress-value { transition: none; }
 }
