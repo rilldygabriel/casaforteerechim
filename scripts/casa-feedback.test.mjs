@@ -61,7 +61,7 @@ test("all rating questions accept five levels or can be skipped", () => {
 });
 
 test("the migration does not make sensitive responses accessible to app roles", () => {
-  const sql = readFileSync(new URL("../supabase/migrations/20261221210233_casa_feedback.sql", import.meta.url), "utf8");
+  const sql = readFileSync(new URL("../supabase/migrations/20261221211132_casa_feedback.sql", import.meta.url), "utf8");
   assert.match(sql, /enable row level security/i);
   assert.match(sql, /revoke all .* from public, anon, authenticated, service_role/i);
   assert.match(sql, /grant select, insert .* to service_role/i);
