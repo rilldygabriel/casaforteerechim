@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
       <article className="legal-card">
         <p className="section-eyebrow"><span />Privacidade e cuidado</p>
         <h1>Política de Privacidade</h1>
-        <p className="legal-updated">Última atualização: 15 de setembro de 2026.</p>
+        <p className="legal-updated">Última atualização: 21 de dezembro de 2026.</p>
 
         <p>
           A Igreja Casa Forte Erechim respeita sua privacidade. Esta política explica como tratamos os dados enviados pelo site, pela Área da Família e pelos canais oficiais de atendimento, incluindo o WhatsApp.
@@ -36,6 +36,11 @@ export default function PrivacyPolicyPage() {
         <h2>IA da Casa</h2>
         <p>
           Perguntas feitas à IA do site são processadas por um fornecedor de inteligência artificial e registradas com a resposta para segurança, controle de uso e melhoria da base de informações da Casa. O chat público usa apenas informações da igreja liberadas para publicação e não acessa fichas de membros, finanças ou anotações pastorais. Não envie dados sensíveis pelo chat; para cuidado pessoal, use os canais de atendimento da equipe.
+        </p>
+
+        <h2>Pesquisa Sua voz na Casa</h2>
+        <p>
+          A pesquisa é voluntária e não exige cadastro. Com sua autorização, guardamos nome, celular e respostas para ouvir membros e visitantes, avaliar pedidos e planejar melhorias. A pergunta sobre vida com Deus é opcional. As respostas não são públicas, não são enviadas à IA da Casa e ficam disponíveis em painel restrito ao pastor responsável. Autorização para conversar sobre a pesquisa no WhatsApp é separada e opcional.
         </p>
 
         <h2>Compartilhamento e segurança</h2>

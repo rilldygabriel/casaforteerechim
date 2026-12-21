@@ -479,6 +479,10 @@ export default function Home() {
           </div>
 
           <div className="home-useful-links-grid">
+            <Link href="/pesquisa">
+              <span className="home-useful-icon" aria-hidden="true">◈</span>
+              <strong>Pesquisa da Casa</strong>
+            </Link>
             <Link href="/biblia">
               <span className="home-useful-icon" aria-hidden="true">B</span>
               <strong>Bíblia</strong>

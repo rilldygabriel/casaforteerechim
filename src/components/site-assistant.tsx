@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import "./site-assistant.css";
 
 type Message = { role: "user" | "assistant"; text: string };
@@ -27,6 +28,7 @@ function renderAnswer(text: string) {
 }
 
 export default function SiteAssistant() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -78,6 +80,8 @@ export default function SiteAssistant() {
         { role: "assistant", text: message } : item));
     } finally { setBusy(false); }
   }
+
+  if (pathname === "/pesquisa" || pathname === "/admin/pesquisa") return null;
 
   return <div className="site-assistant-root">
     {open ? <section className="site-assistant-panel" role="dialog" aria-label="Converse com a IA da Casa">
