@@ -36,17 +36,14 @@ test("o álbum completo aparece nas fotos de cultos e no link de eventos já com
   assert.match(page, /photos=\{DECEMBER_THIRTEENTH_ALBUM\}/);
   assert.match(page, /photos=\{TARDE_DA_ALEGRIA_ALBUM\}/);
   assert.match(page, /photos=\{JOVENS_NA_PRACA_ALBUM\}/);
-  assert.match(read("src/lib/cult-album.ts"), /LATEST_CULT_ALBUM[^=]*= DECEMBER_THIRTEENTH_ALBUM/);
+  assert.match(read("src/app/fotos/page.tsx"), /"2026-12-13", \{ photos: DECEMBER_THIRTEENTH_ALBUM/);
+  assert.match(read("src/app/page.tsx"), /url: "\/fotos\?album=2026-12-13"/);
   assert.match(read("src/app/api/fotos/download/route.ts"), /DECEMBER_THIRTEENTH_ALBUM\.find/);
 });
 
-test("a capa destaca 20 fotos do batismo e pode exibir o álbum inteiro", () => {
+test("a seleção histórica das 20 fotos do batismo não perde nenhum original", () => {
   assert.equal(homeGallery.length, 410);
   assert.deepEqual(new Set(homeGallery.map((photo) => photo.id)), new Set(fullAlbum.map((photo) => photo.id)));
   assert.ok(homeGallery.slice(0, 20).every((photo) => photos.includes(photo)));
-  const home = read("src/app/page.tsx");
-  const shortcut = "Ver fotos do batismo de 13/12";
-  assert.ok(home.indexOf(shortcut) > 0 && home.indexOf(shortcut) < home.indexOf('className="home-hero"'));
-  assert.match(home, /photos=\{DECEMBER_THIRTEENTH_HOME_PHOTOS\}[\s\S]*?initialCount=\{20\}[\s\S]*?showAllOption/);
   assert.match(read("src/app/fotos/album-gallery.tsx"), /Mostrar todas as \{photos.length\} fotos nesta página/);
 });

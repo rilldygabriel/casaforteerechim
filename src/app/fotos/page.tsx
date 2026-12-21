@@ -7,6 +7,7 @@ import {
   LATEST_CULT_TITLE,
 } from "@/lib/cult-album";
 import { DECEMBER_SIXTH_ALBUM } from "@/lib/cult-album-2026-12-06";
+import { DECEMBER_THIRTEENTH_ALBUM } from "@/lib/cult-album-2026-12-13";
 import AlbumGallery from "./album-gallery";
 import PhotoTabs from "./photo-tabs";
 import "./album.css";
@@ -16,12 +17,19 @@ export const metadata: Metadata = {
   description: "Álbum completo do Culto de Domingo da Igreja Casa Forte.",
 };
 
+const ARCHIVED_ALBUMS = new Map([
+  ["2026-12-06", { photos: DECEMBER_SIXTH_ALBUM, title: "Culto de Domingo", date: "6 de dezembro" }],
+  ["2026-12-13", { photos: DECEMBER_THIRTEENTH_ALBUM, title: "Culto de Domingo e Batismo", date: "13 de dezembro" }],
+]);
+
 export default async function PhotosPage({ searchParams }: { searchParams: Promise<{ album?: string }> }) {
   const { album } = await searchParams;
-  const isArchived = album === "2026-12-06";
-  const photos = isArchived ? DECEMBER_SIXTH_ALBUM : LATEST_CULT_ALBUM;
-  const title = isArchived ? "Culto de Domingo" : LATEST_CULT_TITLE;
-  const date = isArchived ? "6 de dezembro" : LATEST_CULT_DATE_LABEL;
+  const archived = typeof album === "string" ? ARCHIVED_ALBUMS.get(album) : undefined;
+  const { photos, title, date } = archived ?? {
+    photos: LATEST_CULT_ALBUM,
+    title: LATEST_CULT_TITLE,
+    date: LATEST_CULT_DATE_LABEL,
+  };
 
   return <main className="cult-album-page">
     <header className="cult-album-header">
@@ -29,7 +37,7 @@ export default async function PhotosPage({ searchParams }: { searchParams: Promi
       <Link href="/#o-que-esta-rolando">Voltar ao site</Link>
     </header>
     <PhotoTabs active="cultos" />
-    {isArchived ? <div className="home-featured-photo-link">
+    {archived ? <div className="home-featured-photo-link">
       <Link href="/fotos">Ver o álbum mais recente</Link>
     </div> : null}
     <section className="cult-album-hero">
