@@ -43,6 +43,26 @@ function Core({ score = 0 }: { score?: number }) {
   </svg>;
 }
 
+function MissionSignal() {
+  return <svg className={styles.missionGlobe} viewBox="0 0 280 246" aria-hidden="true">
+    <g className={styles.globeGrid}>
+      <circle cx="140" cy="122" r="91"/>
+      <ellipse cx="140" cy="122" rx="45" ry="91"/>
+      <path d="M49 122h182M65 70h150M65 174h150"/>
+    </g>
+    <g className={styles.globeOrbit} transform="rotate(-24 140 122)">
+      <ellipse cx="140" cy="122" rx="132" ry="40"/>
+      <circle cx="18" cy="137" r="4"/>
+      <circle cx="251" cy="100" r="4"/>
+    </g>
+    <g className={styles.globeMark}>
+      <circle cx="140" cy="122" r="42"/>
+      <path d="M140 96v52m-17-36h34"/>
+    </g>
+    <path className={styles.globePoints} d="M56 23v14m-7-7h14m167 178v14m-7-7h14M238 42v8m-4-4h8"/>
+  </svg>;
+}
+
 function Option({ type, name, value, selected, onChange, children }: {
   type: "radio" | "checkbox"; name: string; value: string; selected: boolean; onChange: () => void; children: ReactNode;
 }) {
@@ -67,7 +87,12 @@ export default function FeedbackWizard() {
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    if (index >= 0) heading.current?.focus();
+    if (index === STEPS.length) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      heading.current?.focus({ preventScroll: true });
+    } else if (index >= 0) {
+      heading.current?.focus();
+    }
   }, [index]);
 
   const key = STEPS[index];
@@ -284,14 +309,18 @@ export default function FeedbackWizard() {
           <small>Para membros e visitantes · Sem cadastro · Participação voluntária</small>
         </div>
         <div className={styles.visual}><Core/><span>CASA FORTE / ESCUTA ATIVA</span></div>
-      </section> : completed ? <section className={styles.hero} aria-labelledby="survey-complete">
-        <div className={styles.heroCopy}>
-          <p className={styles.kicker}>02 / ENVIO CONCLUÍDO</p>
-          <h1 id="survey-complete" ref={heading} tabIndex={-1}>Obrigado por<br/><em>compartilhar.</em></h1>
-          <p>Sua resposta foi recebida. Obrigado por contar como é a Casa para você.</p>
-          <Link className={styles.primary} href="/">Voltar para a Casa <span aria-hidden="true">↗</span></Link>
+      </section> : completed ? <section className={styles.completion} aria-labelledby="survey-complete">
+        <div className={styles.completionCopy}>
+          <p className={styles.kicker}><span aria-hidden="true">✓</span> Resposta recebida</p>
+          <h1 id="survey-complete" ref={heading} tabIndex={-1}>Muito obrigado <em>pela sua participação!</em></h1>
+          <p className={styles.completionNote}>Sua resposta ajuda a Casa a crescer.</p>
+          <p className={styles.mission}>Vamos avançar com o Evangelho de Jesus, para que Ele seja conhecido em todos os lugares e nações.</p>
+          <Link className={styles.primary} href="/">Voltar para a Casa <span aria-hidden="true">→</span></Link>
         </div>
-        <div className={styles.visual}><Core score={5}/><span>CASA FORTE / RESPOSTA RECEBIDA</span></div>
+        <div className={styles.completionArt} aria-hidden="true">
+          <MissionSignal/>
+          <span>CASA FORTE / ATÉ AS NAÇÕES</span>
+        </div>
       </section> : <section className={styles.console} aria-label="Questionário">
         <aside className={styles.sidebar} aria-label="Andamento da pesquisa">
           <Core score={score ?? 0}/>
