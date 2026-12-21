@@ -26,8 +26,7 @@ test('20 destaques únicos do culto pertencem ao álbum e mantêm a orientação
 
 test('o álbum de 06/12 permanece no arquivo, com acesso aos originais', () => {
   const photosPage = readFileSync(new URL('../src/app/fotos/page.tsx', import.meta.url), 'utf8');
-  assert.match(photosPage, /album === "2026-12-06"/);
-  assert.match(photosPage, /isArchived \? DECEMBER_SIXTH_ALBUM : LATEST_CULT_ALBUM/);
+  assert.match(photosPage, /"2026-12-06", \{ photos: DECEMBER_SIXTH_ALBUM/);
   const download = readFileSync(new URL('../src/app/api/fotos/download/route.ts', import.meta.url), 'utf8');
   assert.match(download, /DECEMBER_SIXTH_ALBUM\.find/);
   const home = readFileSync(new URL('../src/app/page.tsx', import.meta.url), 'utf8');

@@ -15,7 +15,8 @@ import SiteAssistantTrigger from "@/components/site-assistant-trigger";
 import SiteNotificationBell from "@/components/site-notification-bell";
 import VerseOfDayCard from "@/components/verse-of-day-card";
 import TestimonialsSection from "@/components/testimonials-section";
-import { DECEMBER_THIRTEENTH_HOME_PHOTOS } from "@/lib/cult-album-2026-12-13";
+import { LATEST_CULT_DATE_LABEL, LATEST_CULT_DATE_SHORT, LATEST_CULT_TITLE } from "@/lib/cult-album";
+import { DECEMBER_TWENTIETH_HOME_PHOTOS } from "@/lib/cult-album-2026-12-20";
 import AlbumGallery from "./fotos/album-gallery";
 import "./fotos/album.css";
 
@@ -42,9 +43,14 @@ const GROUP_URL =
   "https://chat.whatsapp.com/Ix3EKdZymHEAhYpgVqUzQG?mode=gi_t";
 const PHOTO_ARCHIVE_FOLDERS = [
   {
+    date: LATEST_CULT_DATE_SHORT,
+    title: LATEST_CULT_TITLE,
+    url: "/fotos",
+  },
+  {
     date: "13/12",
     title: "Culto de Domingo e Batismo",
-    url: "/fotos",
+    url: "/fotos?album=2026-12-13",
   },
   {
     date: "06/12",
@@ -303,7 +309,7 @@ export default function Home() {
 
       <div className="home-featured-photo-link">
         <Link href="/fotos">
-          Ver fotos do batismo de 13/12
+          Ver fotos: {LATEST_CULT_TITLE} · {LATEST_CULT_DATE_SHORT}
           <ArrowIcon />
         </Link>
       </div>
@@ -412,13 +418,13 @@ export default function Home() {
         </div>
 
         <Link className="home-gallery-download" href="/fotos">
-          Culto de Domingo e Batismo · 13/12 · {DECEMBER_THIRTEENTH_HOME_PHOTOS.length} fotos
+          {LATEST_CULT_TITLE} · {LATEST_CULT_DATE_SHORT} · {DECEMBER_TWENTIETH_HOME_PHOTOS.length} fotos
           <ArrowIcon />
         </Link>
         <div className="home-cult-gallery">
           <AlbumGallery
-            photos={DECEMBER_THIRTEENTH_HOME_PHOTOS}
-            title="Culto de Domingo e Batismo — 13 de dezembro"
+            photos={DECEMBER_TWENTIETH_HOME_PHOTOS}
+            title={`${LATEST_CULT_TITLE} — ${LATEST_CULT_DATE_LABEL}`}
             initialCount={20}
             showAllOption
           />
