@@ -149,3 +149,21 @@ test("tempo de casa no fuso de Erechim com virada de ano e sem data presumida", 
   ])
     assert.equal(tempoDeCasa(value, now), result);
 });
+
+test("a resposta sem informação é explícita e limitada ao dízimo e às primícias", () => {
+  const valid = (ratings) =>
+    policy.validState({ ...blank, profiles: { [other]: { ratings } } });
+  for (const key of ["fidelidade", "primiciante"]) {
+    for (const answer of [true, false, "sem_informacao"])
+      assert(valid({ [key]: answer }));
+    for (const answer of [null, 0, "false", ""])
+      assert(!valid({ [key]: answer }));
+  }
+  for (const key of [
+    "discipulado",
+    "potencial_lider",
+    "comprometimento",
+    "outro",
+  ])
+    assert(!valid({ [key]: "sem_informacao" }));
+});

@@ -37,7 +37,7 @@ const defaults = [
   "Pontualidade",
   "Frequência",
   "Comprometimento",
-  "Anda em fidelidade?",
+  "É dizimista?",
   "É primiciante?",
   "Tem feito discipulado?",
   "Potencial líder?",
@@ -691,6 +691,19 @@ function detail() {
   $("[data-act=next]").disabled = n >= shown.length - 1;
   photos();
 }
+const unknownAnswer = "sem_informacao";
+function allowsUnknown(key) {
+  return key === "primiciante" || key === "fidelidade";
+}
+function answerOptions(key) {
+  const options = [
+    [true, "Sim"],
+    [false, "Não"],
+  ];
+  if (allowsUnknown(key))
+    options.push([unknownAnswer, "Não tenho essa informação"]);
+  return options;
+}
 function ratings(p) {
   const r = rates(p);
   const filled = Object.keys(r).length,
@@ -733,6 +746,7 @@ function ratings(p) {
                 name +
                 '" class="' +
                 type +
+                (allowsUnknown(c.key) ? " withUnknown" : "") +
                 '">' +
                 (type === "stars"
                   ? [1, 2, 3, 4, 5]
@@ -756,9 +770,9 @@ function ratings(p) {
                           "</button>",
                       )
                       .join("")
-                  : [true, false]
+                  : answerOptions(c.key)
                       .map(
-                        (x) =>
+                        ([x, label]) =>
                           '<button data-act="rate" data-value="' +
                           c.key +
                           ":" +
@@ -768,7 +782,7 @@ function ratings(p) {
                           '" class="' +
                           (v === x ? "chosen" : "") +
                           '">' +
-                          (x ? "Sim" : "Não") +
+                          e(label) +
                           "</button>",
                       )
                       .join("")) +
@@ -1089,10 +1103,7 @@ function filterDialog() {
           "score",
           "Resposta",
           c.type === "yn"
-            ? [
-                ["true", "Sim"],
-                ["false", "Não"],
-              ]
+            ? answerOptions(c.key).map(([x, label]) => [String(x), label])
             : [1, 2, 3, 4, 5].map((i) => [
                 String(i),
                 i + (i === 1 ? " estrela" : " estrelas"),
@@ -1368,7 +1379,7 @@ document.addEventListener("click", async (ev) => {
     let [k, val] = v.split(":"),
       r = { ...rates(p) };
     if (a === "reset") delete r[k];
-    else r[k] = JSON.parse(val);
+    else r[k] = val === unknownAnswer ? val : JSON.parse(val);
     if (await patch(id, { ratings: r })) {
       refresh(true);
       confirmChoice(
