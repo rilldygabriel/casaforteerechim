@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CHANNELS, FASTING, FASTING_QUESTION, HOME_GROUP, MINISTRIES, RATINGS, RELATIONSHIPS, STARS, WRITING, type FeedbackAnswers, type TextKey } from "@/lib/casa-feedback";
+import { CHANNELS, FASTING, FASTING_QUESTION, feedbackResponsesHref, getFeedbackFilter, HOME_GROUP, MINISTRIES, RATINGS, RELATIONSHIPS, STARS, WRITING, type FeedbackAnswers, type FeedbackFilter, type TextKey } from "@/lib/casa-feedback";
 import { canOpenPastoral, PASTORAL_OWNER } from "@/lib/pastoral-policy";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseServiceClient } from "@/lib/supabase/service";
@@ -21,7 +21,8 @@ const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const labelList = (keys: string[], options: ReadonlyArray<readonly [string, string]>) =>
   options.filter(([key]) => keys.includes(key)).map(([, label]) => label).join(", ") || "Não informado";
 
-export default async function FeedbackResults({ searchParams }: { searchParams: Promise<{ aba?: string; pagina?: string }> }) {
+type Params = Promise<Record<string, string | string[] | undefined>>;
+export default async function FeedbackResults({ searchParams }: { searchParams: Params }) {
   const session = await getSupabaseServerClient();
   const { data: { user } } = await session.auth.getUser();
   if (!user) redirect("/admin/login");
@@ -29,7 +30,10 @@ export default async function FeedbackResults({ searchParams }: { searchParams: 
   const { data: profile } = await session.from("member_profiles").select("is_admin,approval_status").eq("user_id", user.id).maybeSingle();
   if (!canOpenPastoral(user.id, profile)) notFound();
   const params = await searchParams;
-  const individual = params.aba === "respostas" || (params.aba === undefined && params.pagina !== undefined);
+  const requestedFilter = params.campo !== undefined || params.opcao !== undefined;
+  const filter = getFeedbackFilter(params.campo, params.opcao);
+  if (requestedFilter && !filter) redirect(feedbackResponsesHref());
+  const individual = Boolean(filter) || params.aba === "respostas" || (params.aba === undefined && params.pagina !== undefined);
   const database = getSupabaseServiceClient();
   return <main className={styles.page}>
     <header className={styles.header}>
@@ -41,9 +45,9 @@ export default async function FeedbackResults({ searchParams }: { searchParams: 
     </header>
     <nav className={styles.tabs} aria-label="Área privada da pesquisa">
       <Link href="/admin/pesquisa" aria-current={!individual ? "page" : undefined} prefetch={false}>Visão geral</Link>
-      <Link href="/admin/pesquisa?aba=respostas" aria-current={individual ? "page" : undefined} prefetch={false}>Respostas individuais</Link>
+      <Link href={feedbackResponsesHref()} aria-current={individual ? "page" : undefined} prefetch={false}>Respostas individuais</Link>
     </nav>
-    {individual ? <IndividualResults database={database} query={params.pagina ?? "1"}/> : <OverviewResults database={database}/>}
+    {individual ? <IndividualResults database={database} filter={filter} query={params.pagina}/> : <OverviewResults database={database}/>}
   </main>;
 }
 
@@ -53,25 +57,38 @@ async function OverviewResults({ database }: { database: ReturnType<typeof getSu
   return <FeedbackOverview overview={data}/>;
 }
 
-async function IndividualResults({ database, query }: { database: ReturnType<typeof getSupabaseServiceClient>; query: string }) {
-  const page = /^\d{1,5}$/.test(query) ? Math.max(1, Number(query)) : 1;
+async function IndividualResults({ database, filter, query }: {
+  database: ReturnType<typeof getSupabaseServiceClient>; filter: FeedbackFilter | null; query: unknown;
+}) {
+  const page = typeof query === "string" && /^\d{1,5}$/.test(query) ? Math.max(1, Number(query)) : 1;
   const start = (page - 1) * pageSize;
+  function scopedRows(columns: string, options?: { head: true; count: "exact" }) {
+    const rows = database.from("casa_feedback_responses").select(columns, options);
+    if (!filter) return rows;
+    return filter.match.column === "relationship"
+      ? rows.eq("relationship", filter.match.value)
+      : rows.contains("answers", filter.match.value);
+  }
 
   const [list, total] = await Promise.all([
-    database.from("casa_feedback_responses").select("id,created_at,respondent_name,phone,relationship,contact_allowed,answers")
+    scopedRows("id,created_at,respondent_name,phone,relationship,contact_allowed,answers")
       .order("created_at", { ascending: false }).order("id", { ascending: false }).range(start, start + pageSize - 1).returns<Row[]>(),
-    database.from("casa_feedback_responses").select("id", { head: true, count: "exact" }),
+    scopedRows("id", { head: true, count: "exact" }),
   ]);
   const rows = list.data ?? [];
   const count = total.count ?? 0;
   const pages = Math.max(1, Math.ceil(count / pageSize));
 
-  if (!total.error && page > pages) redirect(`/admin/pesquisa?aba=respostas&pagina=${pages}`);
+  if (!total.error && page > pages) redirect(feedbackResponsesHref(filter, pages));
   if (list.error || total.error) return <p className={styles.card} role="alert">Não foi possível consultar as respostas agora.</p>;
   return <section className={styles.card} aria-labelledby="individual">
-        <h2 id="individual">Respostas individuais</h2>
+        <h2 id="individual">{filter ? "Quem marcou esta resposta" : "Respostas individuais"}</h2>
+        {filter && <div className={styles.activeFilter}>
+          <p>{filter.title}<br/><strong>{filter.label}</strong> · {number.format(count)} {count === 1 ? "resposta" : "respostas"}</p>
+          <Link href={feedbackResponsesHref()} prefetch={false}>Ver todas as respostas</Link>
+        </div>}
         {rows.length > 0 && <p>Mostrando {number.format(start + 1)}–{number.format(start + rows.length)} de {number.format(count)}. Abra o nome de uma pessoa para ver os detalhes.</p>}
-        {rows.length === 0 ? <p>{count > 0 ? "Não há respostas nesta página." : "Ainda não há respostas."}</p> : rows.map((row) =>
+        {rows.length === 0 ? <p>{filter ? "Nenhuma resposta corresponde a esta opção." : "Ainda não há respostas."}</p> : rows.map((row) =>
           <details key={row.id} className={styles.entry}>
             <summary><strong>{row.respondent_name}</strong><span>{date.format(new Date(row.created_at))} · {RELATIONSHIPS[row.relationship]}</span></summary>
             <div className={styles.answer}>
@@ -94,9 +111,9 @@ async function IndividualResults({ database, query }: { database: ReturnType<typ
           </details>
         )}
         {pages > 1 && <nav className={styles.pages} aria-label="Páginas de respostas">
-          {page > 1 && <Link href={`/admin/pesquisa?aba=respostas&pagina=${page - 1}`} prefetch={false}>← Anterior</Link>}
+          {page > 1 && <Link href={feedbackResponsesHref(filter, page - 1)} prefetch={false}>← Anterior</Link>}
           <span>Página {page} de {pages}</span>
-          {page < pages && <Link href={`/admin/pesquisa?aba=respostas&pagina=${page + 1}`} prefetch={false}>Próxima →</Link>}
+          {page < pages && <Link href={feedbackResponsesHref(filter, page + 1)} prefetch={false}>Próxima →</Link>}
         </nav>}
       </section>;
 }

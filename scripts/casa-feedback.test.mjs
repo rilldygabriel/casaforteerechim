@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONSENT_VERSION, FASTING, normalizeFeedbackPhone, parseFeedback, RATINGS, STARS } from "../src/lib/casa-feedback.ts";
+import { CONSENT_VERSION, FASTING, feedbackResponsesHref, getFeedbackFilter, normalizeFeedbackPhone, parseFeedback, RATINGS, STARS } from "../src/lib/casa-feedback.ts";
 
 function valid() {
   return {
@@ -63,6 +63,28 @@ test("all rating questions accept five levels or can be skipped", () => {
 
 test("the five star labels match the requested scale", () => {
   assert.deepEqual(STARS, ["Muito ruim", "Ruim", "Regular", "Bom", "Ótimo"]);
+});
+
+test("drill-down applies the exact matching option and keeps the filter on later pages", () => {
+  const filtered = getFeedbackFilter("oracao", "5");
+  assert.equal(filtered.label, "5 de 5 · Ótimo");
+  assert.deepEqual(filtered.match, { column: "answers", value: { ratings: { oracao: 5 } } });
+  assert.deepEqual(getFeedbackFilter("relationship", "membro").match, { column: "relationship", value: "membro" });
+  assert.deepEqual(getFeedbackFilter("fasting", "as_vezes").match, { column: "answers", value: { fasting: "as_vezes" } });
+  assert.deepEqual(getFeedbackFilter("homeGroup", "talvez").match, { column: "answers", value: { homeGroup: "talvez" } });
+  assert.deepEqual(getFeedbackFilter("channels", "app").match, { column: "answers", value: { channels: ["app"] } });
+  assert.deepEqual(getFeedbackFilter("ministries", "louvor").match, { column: "answers", value: { ministries: ["louvor"] } });
+  assert.equal(feedbackResponsesHref(filtered, 2), "/admin/pesquisa?aba=respostas&campo=oracao&opcao=5&pagina=2");
+  assert.equal(feedbackResponsesHref(), "/admin/pesquisa?aba=respostas");
+});
+
+test("unknown survey filters and ambiguous parameters are rejected", () => {
+  for (const [field, option] of [
+    ["phone", "54999990000"], ["oracao", "05"], ["oracao", "6"], ["oracao", ["5", "4"]],
+    [["oracao", "fe"], "5"], ["channels", "membro"], ["relationship", "admin"], ["toString", "5"],
+  ]) {
+    assert.equal(getFeedbackFilter(field, option), null);
+  }
 });
 
 test("prayer, fasting, and Bible reading use the same stored answers as older questions", () => {
