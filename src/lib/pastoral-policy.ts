@@ -85,6 +85,11 @@ export function validState(s: unknown) {
         for (const [criterion, answer] of Object.entries(v)) {
           const kind = kinds.get(criterion);
           if (
+            (criterion === "primiciante" || criterion === "fidelidade") &&
+            answer === "sem_informacao"
+          )
+            continue;
+          if (
             kind === "stars"
               ? !(
                   typeof answer === "number" &&

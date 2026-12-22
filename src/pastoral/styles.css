@@ -1872,3 +1872,32 @@ textarea {
 .locked a {
   color: var(--ice);
 }
+/* A terceira opção ocupa a largura dos dois botões, inclusive no celular. */
+.rating:has(.yn.withUnknown) {
+  padding-block: 6px;
+}
+.yn.withUnknown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 184px;
+  max-width: 58%;
+  flex: none;
+}
+.yn.withUnknown button {
+  width: 100%;
+  min-height: 34px;
+  height: auto;
+}
+.yn.withUnknown button:last-child {
+  grid-column: 1 / -1;
+  padding: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: normal;
+}
+@media (max-width: 374px) {
+  .yn.withUnknown {
+    max-width: none;
+    flex: 1;
+  }
+}
