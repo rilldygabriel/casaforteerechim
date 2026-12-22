@@ -40,6 +40,13 @@ export const CHANNELS = [
   ["site", "Site da Casa"],
 ] as const;
 export const HOME_GROUP = { sim: "Sim", nao: "Não", talvez: "Quero saber mais" } as const;
+export const FEEDBACK_BREAKDOWNS = {
+  relationship: { title: "Quem respondeu", choices: Object.entries(RELATIONSHIPS) },
+  fasting: { title: "Frequência de jejum", choices: Object.entries(FASTING) },
+  homeGroup: { title: "Grupos caseiros em 2027", choices: Object.entries(HOME_GROUP) },
+  channels: { title: "Canais que conhecem ou usam", choices: CHANNELS },
+  ministries: { title: "Ministérios que conhecem", choices: MINISTRIES },
+} as const;
 export const WRITING = {
   pregacoes: "O que você melhoraria nas pregações?",
   temas: "Que assunto você gostaria que fosse tratado na igreja?",
@@ -51,6 +58,50 @@ export const WRITING = {
 } as const;
 
 export type RatingKey = typeof RATINGS[number]["key"];
+export type FeedbackBreakdown = keyof typeof FEEDBACK_BREAKDOWNS;
+type FilterField = RatingKey | FeedbackBreakdown;
+export type FeedbackFilter = {
+  field: FilterField;
+  option: string;
+  title: string;
+  label: string;
+  match: { column: "relationship"; value: string } | { column: "answers"; value: Record<string, unknown> };
+};
+
+export function getFeedbackFilter(field: unknown, option: unknown): FeedbackFilter | null {
+  if (typeof field !== "string" || typeof option !== "string") return null;
+  const rating = RATINGS.find(({ key }) => key === field);
+  if (rating) {
+    if (!/^[1-5]$/.test(option)) return null;
+    const score = Number(option);
+    return {
+      field: rating.key, option, title: rating.title, label: `${score} de 5 · ${STARS[score - 1]}`,
+      match: { column: "answers", value: { ratings: { [rating.key]: score } } },
+    };
+  }
+  if (!Object.hasOwn(FEEDBACK_BREAKDOWNS, field)) return null;
+  const breakdown = field as FeedbackBreakdown;
+  const { title, choices } = FEEDBACK_BREAKDOWNS[breakdown];
+  const picked = choices.find(([key]) => key === option);
+  if (!picked) return null;
+  return {
+    field: breakdown, option, title, label: picked[1],
+    match: breakdown === "relationship"
+      ? { column: "relationship", value: option }
+      : { column: "answers", value: { [breakdown]: breakdown === "channels" || breakdown === "ministries" ? [option] : option } },
+  };
+}
+
+export function feedbackResponsesHref(filter?: { field: FilterField; option: string } | null, page = 1) {
+  const params = new URLSearchParams({ aba: "respostas" });
+  if (filter) {
+    params.set("campo", filter.field);
+    params.set("opcao", filter.option);
+  }
+  if (page > 1) params.set("pagina", String(page));
+  return `/admin/pesquisa?${params}`;
+}
+
 export type TextKey = keyof typeof WRITING;
 export type FeedbackAnswers = {
   ratings: Partial<Record<RatingKey, number | null>>;
