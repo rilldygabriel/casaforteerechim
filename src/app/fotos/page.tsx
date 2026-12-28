@@ -8,6 +8,7 @@ import {
 } from "@/lib/cult-album";
 import { DECEMBER_SIXTH_ALBUM } from "@/lib/cult-album-2026-12-06";
 import { DECEMBER_THIRTEENTH_ALBUM } from "@/lib/cult-album-2026-12-13";
+import { DECEMBER_TWENTIETH_ALBUM } from "@/lib/cult-album-2026-12-20";
 import AlbumGallery from "./album-gallery";
 import PhotoTabs from "./photo-tabs";
 import "./album.css";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 const ARCHIVED_ALBUMS = new Map([
   ["2026-12-06", { photos: DECEMBER_SIXTH_ALBUM, title: "Culto de Domingo", date: "6 de dezembro" }],
   ["2026-12-13", { photos: DECEMBER_THIRTEENTH_ALBUM, title: "Culto de Domingo e Batismo", date: "13 de dezembro" }],
+  ["2026-12-20", { photos: DECEMBER_TWENTIETH_ALBUM, title: "Culto de Natal e Cantata", date: "20 de dezembro" }],
 ]);
 
 export default async function PhotosPage({ searchParams }: { searchParams: Promise<{ album?: string }> }) {

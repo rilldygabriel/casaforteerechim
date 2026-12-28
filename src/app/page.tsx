@@ -16,7 +16,7 @@ import SiteNotificationBell from "@/components/site-notification-bell";
 import VerseOfDayCard from "@/components/verse-of-day-card";
 import TestimonialsSection from "@/components/testimonials-section";
 import { LATEST_CULT_DATE_LABEL, LATEST_CULT_DATE_SHORT, LATEST_CULT_TITLE } from "@/lib/cult-album";
-import { DECEMBER_TWENTIETH_HOME_PHOTOS } from "@/lib/cult-album-2026-12-20";
+import { DECEMBER_TWENTY_SEVENTH_HOME_PHOTOS } from "@/lib/cult-album-2026-12-27";
 import AlbumGallery from "./fotos/album-gallery";
 import "./fotos/album.css";
 
@@ -46,6 +46,11 @@ const PHOTO_ARCHIVE_FOLDERS = [
     date: LATEST_CULT_DATE_SHORT,
     title: LATEST_CULT_TITLE,
     url: "/fotos",
+  },
+  {
+    date: "20/12",
+    title: "Culto de Natal e Cantata",
+    url: "/fotos?album=2026-12-20",
   },
   {
     date: "13/12",
@@ -418,12 +423,12 @@ export default function Home() {
         </div>
 
         <Link className="home-gallery-download" href="/fotos">
-          {LATEST_CULT_TITLE} · {LATEST_CULT_DATE_SHORT} · {DECEMBER_TWENTIETH_HOME_PHOTOS.length} fotos
+          {LATEST_CULT_TITLE} · {LATEST_CULT_DATE_SHORT} · {DECEMBER_TWENTY_SEVENTH_HOME_PHOTOS.length} fotos
           <ArrowIcon />
         </Link>
         <div className="home-cult-gallery">
           <AlbumGallery
-            photos={DECEMBER_TWENTIETH_HOME_PHOTOS}
+            photos={DECEMBER_TWENTY_SEVENTH_HOME_PHOTOS}
             title={`${LATEST_CULT_TITLE} — ${LATEST_CULT_DATE_LABEL}`}
             initialCount={20}
             showAllOption
