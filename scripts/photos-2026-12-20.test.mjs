@@ -16,11 +16,11 @@ test("inclui todos os 258 JPEGs das quatro páginas, sem IDs ou nomes repetidos"
   assert.equal(gallery.filter((photo) => photo.orientation === "vertical").length, 205);
 });
 
-test("a home destaca 20 fotos e permite abrir a coleção inteira sem duplicatas", () => {
+test("o álbum arquivado mantém todas as fotos, a seleção histórica e o download", () => {
   assert.equal(home.length, gallery.length);
   assert.deepEqual(new Set(home.map((photo) => photo.id)), new Set(gallery.map((photo) => photo.id)));
   assert.equal(new Set(home.slice(0, 20).map((photo) => photo.id)).size, 20);
-  assert.match(read("src/app/page.tsx"), /photos=\{DECEMBER_TWENTIETH_HOME_PHOTOS\}[\s\S]*?initialCount=\{20\}[\s\S]*?showAllOption/);
-  assert.match(read("src/lib/cult-album.ts"), /LATEST_CULT_ALBUM[^=]*= DECEMBER_TWENTIETH_ALBUM/);
+  assert.match(read("src/app/page.tsx"), /url: "\/fotos\?album=2026-12-20"/);
+  assert.match(read("src/app/fotos/page.tsx"), /"2026-12-20", \{ photos: DECEMBER_TWENTIETH_ALBUM/);
   assert.match(read("src/app/api/fotos/download/route.ts"), /DECEMBER_TWENTIETH_ALBUM\.find/);
 });
