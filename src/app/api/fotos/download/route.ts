@@ -3,6 +3,7 @@ import { LATEST_CULT_ALBUM } from "@/lib/cult-album";
 import { DECEMBER_SIXTH_ALBUM } from "@/lib/cult-album-2026-12-06";
 import { DECEMBER_THIRTEENTH_ALBUM } from "@/lib/cult-album-2026-12-13";
 import { DECEMBER_TWENTIETH_ALBUM } from "@/lib/cult-album-2026-12-20";
+import { DECEMBER_TWENTY_SEVENTH_ALBUM } from "@/lib/cult-album-2026-12-27";
 import { NOVEMBER_TWENTY_SECOND_ALBUM } from "@/lib/cult-album-2026-11-22";
 import { NOVEMBER_TWENTY_NINTH_ALBUM } from "@/lib/cult-album-2026-11-29";
 import { TARDE_DA_ALEGRIA_ALBUM } from "@/lib/event-album-2026-10-10";
@@ -13,6 +14,7 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id") ?? "";
   const photo = LATEST_CULT_ALBUM.find((item) => item.id === id)
+    ?? DECEMBER_TWENTY_SEVENTH_ALBUM.find((item) => item.id === id)
     ?? DECEMBER_TWENTIETH_ALBUM.find((item) => item.id === id)
     ?? DECEMBER_THIRTEENTH_ALBUM.find((item) => item.id === id)
     ?? DECEMBER_SIXTH_ALBUM.find((item) => item.id === id)
