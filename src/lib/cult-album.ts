@@ -1,13 +1,12 @@
-import { DECEMBER_TWENTY_SEVENTH_ALBUM } from "./cult-album-2026-12-27";
+import { NEW_YEAR_2027_ALBUM } from "./cult-album-2027-01-01";
 
 export type CultPhoto = { id: string; filename: string; orientation: "horizontal" | "vertical" };
 
-export const LATEST_CULT_TITLE = "Culto de Domingo";
-export const LATEST_CULT_DATE_LABEL = "27 de dezembro";
-export const LATEST_CULT_DATE_SHORT = "27/12";
+export const LATEST_CULT_TITLE = "Culto da Virada 2027";
+export const LATEST_CULT_DATE_LABEL = "31 de dezembro a 1º de janeiro";
+export const LATEST_CULT_DATE_SHORT = "31/12–01/01";
 export const LATEST_CULT_SOURCE_FOLDERS = [
-  "https://drive.google.com/drive/folders/1WIy1adhJXXEfkkTYKt6gQkce4PWF1s39",
-  "https://drive.google.com/drive/folders/1W9ijZa7wjryOyaL7m8xUpR9QybPTbasP",
+  "https://drive.google.com/drive/folders/11r-L3l_eMSUGBbcu4x3daDv-dFPn1s3c",
 ] as const;
 
 const PREVIOUS_CULT_ALBUM = [
@@ -665,7 +664,7 @@ export const SEPTEMBER_TWENTIETH_ALBUM: readonly CultPhoto[] = [
   })),
 ];
 
-export const LATEST_CULT_ALBUM: readonly CultPhoto[] = DECEMBER_TWENTY_SEVENTH_ALBUM;
+export const LATEST_CULT_ALBUM: readonly CultPhoto[] = NEW_YEAR_2027_ALBUM;
 
 export function cultPhotoPreview(id: string, width = 1200) {
   return `https://lh3.googleusercontent.com/d/${id}=w${width}`;

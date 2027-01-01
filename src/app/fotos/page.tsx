@@ -9,19 +9,21 @@ import {
 import { DECEMBER_SIXTH_ALBUM } from "@/lib/cult-album-2026-12-06";
 import { DECEMBER_THIRTEENTH_ALBUM } from "@/lib/cult-album-2026-12-13";
 import { DECEMBER_TWENTIETH_ALBUM } from "@/lib/cult-album-2026-12-20";
+import { DECEMBER_TWENTY_SEVENTH_ALBUM } from "@/lib/cult-album-2026-12-27";
 import AlbumGallery from "./album-gallery";
 import PhotoTabs from "./photo-tabs";
 import "./album.css";
 
 export const metadata: Metadata = {
   title: `Fotos do culto — ${LATEST_CULT_DATE_LABEL}`,
-  description: "Álbum completo do Culto de Domingo da Igreja Casa Forte.",
+  description: `Álbum completo: ${LATEST_CULT_TITLE}, Igreja Casa Forte.`,
 };
 
 const ARCHIVED_ALBUMS = new Map([
   ["2026-12-06", { photos: DECEMBER_SIXTH_ALBUM, title: "Culto de Domingo", date: "6 de dezembro" }],
   ["2026-12-13", { photos: DECEMBER_THIRTEENTH_ALBUM, title: "Culto de Domingo e Batismo", date: "13 de dezembro" }],
   ["2026-12-20", { photos: DECEMBER_TWENTIETH_ALBUM, title: "Culto de Natal e Cantata", date: "20 de dezembro" }],
+  ["2026-12-27", { photos: DECEMBER_TWENTY_SEVENTH_ALBUM, title: "Culto de Domingo", date: "27 de dezembro" }],
 ]);
 
 export default async function PhotosPage({ searchParams }: { searchParams: Promise<{ album?: string }> }) {
